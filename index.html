@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Утро на даче — Childhood</title>
+<title>Morning at the Dacha — Childhood</title>
 <link rel="icon" href="data:,">
-<link rel="preload" href="game.5a7c697eade9a158.js" as="script">
+<link rel="preload" href="game.dbea25ef3c5fd79f.js" as="script">
 <style>
 :root { color-scheme: dark; font-family: system-ui, sans-serif; --cream: #fff1d2; --dark: #252c20; }
 * { box-sizing: border-box; }
@@ -100,57 +100,57 @@ kbd { display: inline-block; padding: 2px 6px; border: 1px solid #e5d5938a; bord
 <body>
 <section class="start is-loading" id="start" aria-labelledby="title">
   <div class="loading-illustration" aria-hidden="true"><img src="loading.4b4a8e6b275275ef.webp" alt="" decoding="async"></div>
-  <h1 id="title">Утро на даче</h1>
+  <h1 id="title">Morning at the Dacha</h1>
   <div id="template-notice">
-    <p>Здесь шаблон сборки. Игру можно открыть с диска или на сайте.</p>
-    <a class="launch-link" href="./childhood.local.html">Играть с диска</a>
-    <a class="launch-link" href="https://raphickie.github.io/childhood/">Играть на GitHub Pages</a>
+    <p>Open the local build or play online.</p>
+    <a class="launch-link" href="./childhood.local.html">Play local build</a>
+    <a class="launch-link" href="https://raphickie.github.io/childhood/">Play on GitHub Pages</a>
   </div>
   <div id="loading">
-    <div class="loading-row"><span id="loading-phase" role="status">Подготовка игры…</span><span id="loading-percent" class="loading-percent" aria-hidden="true"></span></div>
-    <progress id="loading-progress" aria-label="Ход загрузки" max="100"></progress>
+    <div class="loading-row"><span id="loading-phase" role="status">Starting the game…</span><span id="loading-percent" class="loading-percent" aria-hidden="true"></span></div>
+    <progress id="loading-progress" aria-label="Loading progress" max="100"></progress>
     <p id="loading-eta"></p>
-    <button id="loading-retry" type="button" hidden>Попробовать снова</button>
-    <a id="loading-site" class="launch-link" href="https://raphickie.github.io/childhood/" hidden>Играть на GitHub Pages</a>
+    <button id="loading-retry" type="button" hidden>Try Again</button>
+    <a id="loading-site" class="launch-link" href="https://raphickie.github.io/childhood/" hidden>Play on GitHub Pages</a>
   </div>
-  <button id="play" type="button" disabled hidden>Гулять</button>
-  <p class="controls" id="controls" hidden>WASD — идти · Shift — бег, частые нажатия ускоряют · C — ползти / встать · Пробел — прыжок<br>ПКМ (удерживать стоя) — вид от первого лица · F или ЛКМ — удар · E — взаимодействие · 1 — кулак · 2 — палка · 3 — яблоко / камень / гриб / помидор · 4 — букет · G — сбросить · Удерживай T и отпусти для броска · V — поесть · X — сходить в туалет · Esc — пауза</p>
-  <noscript><style>#loading { display: none; }</style><p>Включи JavaScript, чтобы запустить игру.</p></noscript>
+  <button id="play" type="button" disabled hidden>Play</button>
+  <p class="controls" id="controls" hidden>WASD — move · Shift — run, tap repeatedly to speed up · C — crawl / stand · Space — jump<br>Hold the right mouse button while standing still to aim in first person · F or left click — strike · E — interact · 1 — fist · 2 — stick · 3 — apple / stone / mushroom / tomato · 4 — bouquet · G — drop · Hold T and release to throw · V — eat · X — take a shit · Esc — pause</p>
+  <noscript><style>#loading { display: none; }</style><p>Enable JavaScript to play.</p></noscript>
 </section>
 <div id="combat-hud" hidden>
   <div id="player-status" class="status">
-    <div id="equipment" class="equipment" data-item="fist" role="status" aria-label="В руке">
+    <div id="equipment" class="equipment" data-item="fist" role="status" aria-label="Equipped item">
       <span class="equipment-icon" aria-hidden="true"></span>
-      <div><span id="equipped-slot" class="equipment-slot">1</span><strong id="equipped">Кулак</strong></div>
+      <div><span id="equipped-slot" class="equipment-slot">1</span><strong id="equipped">Fist</strong></div>
     </div>
-    <label for="health">Здоровье</label><progress id="health" max="100" value="100"></progress>
+    <label for="health">Health</label><progress id="health" max="100" value="100"></progress>
     <div class="inventory">
-      <span>Яблоки <b id="apple-count">0/5</b></span>
-      <span>Камни <b id="pebble-count">0/7</b></span>
-      <span>Цветы <b id="flower-count">0/5</b></span>
-      <span>Грибы <b id="mushroom-count">0</b></span>
-      <span hidden>Помидоры <b id="tomato-count">0/5</b></span>
+      <span>Apples <b id="apple-count">0/5</b></span>
+      <span>Stones <b id="pebble-count">0/7</b></span>
+      <span>Flowers <b id="flower-count">0/5</b></span>
+      <span>Mushrooms <b id="mushroom-count">0</b></span>
+      <span hidden>Tomatoes <b id="tomato-count">0/5</b></span>
     </div>
   </div>
   <div id="center-status">
     <div id="stomach-status" class="status" hidden>
       <div class="stomach-header">
         <span class="stomach-icon" aria-hidden="true"></span>
-        <label for="stomach-fullness">Желудок</label>
+        <label for="stomach-fullness">Stomach</label>
         <span id="stomach-value">0 / 20</span>
       </div>
       <progress id="stomach-fullness" max="20" value="0"></progress>
       <div id="stomach-eat" class="stomach-action" hidden><kbd>V</kbd><span id="stomach-eat-label"></span></div>
-      <div id="stomach-toilet" class="stomach-action" hidden><kbd>X</kbd><span>В туалет</span><strong id="stomach-time" hidden></strong></div>
+      <div id="stomach-toilet" class="stomach-action" hidden><kbd>X</kbd><span id="stomach-toilet-label">Take a shit</span><strong id="stomach-time" hidden></strong></div>
       <small id="stomach-message" role="status" hidden></small>
     </div>
     <div id="throw-charge" class="status" hidden>
-      <label for="throw-distance">Бросок · <span id="throw-value"></span></label>
+      <label for="throw-distance">Throw · <span id="throw-value"></span></label>
       <progress id="throw-distance" max="1" value="0"></progress>
     </div>
   </div>
   <div id="opponent" class="status" hidden>
-    <label for="opponent-health" id="opponent-name">Соперник</label><progress id="opponent-health" max="100" value="100"></progress>
+    <label for="opponent-health" id="opponent-name">Opponent</label><progress id="opponent-health" max="100" value="100"></progress>
     <small id="opponent-vitals"></small>
   </div>
 </div>
@@ -170,17 +170,17 @@ const gameLoading = (() => {
 
     function downloaded(received, total, elapsed) {
         const amount = Math.floor(100 * received / total);
-        if (phase.textContent !== "Загрузка игры…") phase.textContent = "Загрузка игры…";
+        if (phase.textContent !== "Downloading the game…") phase.textContent = "Downloading the game…";
         progress.value = amount;
         percent.textContent = `${amount}%`;
         if (elapsed < .55 || !received || received >= total) return;
         const seconds = Math.ceil(elapsed * (total - received) / received);
-        eta.textContent = seconds < 60 ? `Осталось примерно ${seconds} с`
-            : `Осталось примерно ${Math.ceil(seconds / 60)} мин`;
+        eta.textContent = seconds < 60 ? `About ${seconds} sec left`
+            : `About ${Math.ceil(seconds / 60)} min left`;
     }
 
     function preparing() {
-        phase.textContent = "Подготовка мира…";
+        phase.textContent = "Preparing the world…";
         progress.removeAttribute("value");
         percent.textContent = eta.textContent = "";
     }
@@ -202,7 +202,7 @@ const gameLoading = (() => {
     }
 
     function openOnSite() {
-        phase.textContent = "Эта версия запускается на GitHub Pages.";
+        phase.textContent = "Open this build on GitHub Pages.";
         progress.hidden = eta.hidden = true;
         document.querySelector("#loading-site").hidden = false;
     }
@@ -293,11 +293,11 @@ async function loadPublishedGame(packUrl, packSize, runtimeUrl) {
         });
         await launchChildhood();
     } catch (error) {
-        gameLoading.failed(error, "Не удалось загрузить игру.");
+        gameLoading.failed(error, "Couldn't load the game.");
     }
 }
 
 </script>
-<script>loadPublishedGame("world.55441c72dd0400e6.bin", 11828086, "game.5a7c697eade9a158.js");</script>
+<script>loadPublishedGame("world.dc2e003f0a486743.bin", 12076184, "game.dbea25ef3c5fd79f.js");</script>
 </body>
 </html>
