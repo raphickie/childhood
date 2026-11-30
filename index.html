@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Morning at the Dacha — Childhood</title>
 <link rel="icon" href="data:,">
-<link rel="preload" href="game.35520ec371169d0c.js" as="script">
+<link rel="preload" href="game.23fbb45d40122158.js" as="script">
 <style>
 :root { color-scheme: dark; font-family: system-ui, sans-serif; --cream: #fff1d2; --dark: #252c20; }
 * { box-sizing: border-box; }
@@ -26,6 +26,17 @@ p { margin: 0; color: #e6dfc2; line-height: 1.45; font-size: 14px; }
 button { font: inherit; font-weight: 650; color: #26301f; background: #ebd8a8; border: 0; border-radius: 5px; cursor: pointer; padding: 10px 18px; margin: 20px 0 15px; }
 button:hover { background: #f9e6b9; }
 button:focus-visible { outline: 2px solid white; outline-offset: 3px; }
+#opening { position: fixed; z-index: 3; inset: 0; color: #fff7e1; pointer-events: none; }
+#opening::before, #opening::after { content: ""; position: absolute; left: 0; right: 0; height: clamp(19px, 5vh, 52px); background: #0d1118; }
+#opening::before { top: 0; }
+#opening::after { bottom: 0; }
+#opening-curtain { position: absolute; inset: 0; background: #0d1118; }
+#opening-time { position: absolute; top: clamp(32px, 8vh, 96px); left: clamp(20px, 5vw, 80px); color: inherit; font: 500 clamp(18px, 2.8vw, 30px) Georgia, serif; text-shadow: 0 2px 10px #000, 0 0 5px #000; }
+#opening-line { position: absolute; bottom: clamp(42px, 11vh, 110px); left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 28px); padding: .32em .65em; text-align: center; color: inherit; background: #101019df; border-radius: 4px; font-size: clamp(16px, 2.5vw, 23px); }
+#opening-skip, #opening-continue { position: absolute; pointer-events: auto; margin: 0; }
+#opening-skip { top: clamp(29px, 7vh, 75px); right: clamp(14px, 3vw, 46px); padding: 7px 13px; background: #151a24db; color: inherit; border: 1px solid #fff1d262; font-size: 13px; }
+#opening-skip:hover { background: #333947; }
+#opening-continue { bottom: clamp(48px, 13vh, 115px); left: 50%; transform: translateX(-50%); }
 .controls { color: #d1cbab; font-size: 11px; }
 #template-notice { display: none; margin-top: 18px; }
 [data-build-template] #template-notice { display: grid; gap: 10px; }
@@ -156,6 +167,13 @@ kbd { display: inline-block; padding: 2px 6px; border: 1px solid #e5d5938a; bord
 </div>
 <div class="hint" id="hint" hidden><kbd>E</kbd><span></span></div>
 <div class="crosshair" id="crosshair" hidden></div>
+<section id="opening" aria-label="Opening cutscene" hidden>
+  <div id="opening-curtain" aria-hidden="true"></div>
+  <p id="opening-time" hidden></p>
+  <p id="opening-line" aria-live="polite" hidden></p>
+  <button type="button" id="opening-skip">Skip intro</button>
+  <button type="button" id="opening-continue" hidden>Continue</button>
+</section>
 <script>
 "use strict";
 
@@ -298,6 +316,6 @@ async function loadPublishedGame(packUrl, packSize, runtimeUrl) {
 }
 
 </script>
-<script>loadPublishedGame("world.23847f33711e9100.bin", 12081059, "game.35520ec371169d0c.js");</script>
+<script>loadPublishedGame("world.2fa975991e28326f.bin", 12173833, "game.23fbb45d40122158.js");</script>
 </body>
 </html>
