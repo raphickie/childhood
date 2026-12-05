@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Morning at the Dacha — Childhood</title>
 <link rel="icon" href="data:,">
-<link rel="preload" href="game.cff44f9cc44decf4.js" as="script">
 <style>
 :root { color-scheme: dark; font-family: system-ui, sans-serif; --cream: #fff1d2; --dark: #252c20; }
 * { box-sizing: border-box; }
@@ -172,7 +171,7 @@ kbd { display: inline-block; padding: 2px 6px; border: 1px solid #e5d5938a; bord
 </style>
 </head>
 <body>
-<section class="menu-screen start is-loading" id="start" aria-labelledby="title">
+<section class="menu-screen start" id="start" aria-labelledby="title">
   <div class="menu-card">
     <div class="loading-illustration" aria-hidden="true"><img src="loading.4b4a8e6b275275ef.webp" alt="" decoding="async"></div>
     <h1 id="title">Morning at the Dacha</h1>
@@ -181,11 +180,12 @@ kbd { display: inline-block; padding: 2px 6px; border: 1px solid #e5d5938a; bord
       <a class="launch-link" href="./childhood.local.html">Play local build</a>
       <a class="launch-link" href="https://raphickie.github.io/childhood/">Play on GitHub Pages</a>
     </div>
-    <div id="loading">
+    <div id="loading" hidden>
       <div class="loading-row"><span id="loading-phase" role="status">Starting the game…</span><span id="loading-percent" class="loading-percent" aria-hidden="true"></span></div>
       <progress id="loading-progress" aria-label="Loading progress" max="100"></progress>
       <p id="loading-eta"></p>
       <button id="loading-retry" type="button" hidden>Try Again</button>
+      <button id="loading-back" type="button" hidden>Back</button>
       <a id="loading-site" class="launch-link" href="https://raphickie.github.io/childhood/" hidden>Play on GitHub Pages</a>
     </div>
     <div class="menu-actions" id="main-actions" hidden>
@@ -320,13 +320,23 @@ const gameLoading = (() => {
     const percent = document.querySelector("#loading-percent");
     const eta = document.querySelector("#loading-eta");
     const retry = document.querySelector("#loading-retry");
-    retry.addEventListener("click", () => location.reload());
+    const back = document.querySelector("#loading-back");
+    const site = document.querySelector("#loading-site");
+
+    function begin() {
+        card.hidden = false;
+        progress.hidden = eta.hidden = false;
+        retry.hidden = back.hidden = site.hidden = true;
+        preparing();
+        phase.textContent = "Starting the game…";
+    }
 
     function downloaded(received, total, elapsed) {
         const amount = Math.floor(100 * received / total);
         if (phase.textContent !== "Downloading the game…") phase.textContent = "Downloading the game…";
         progress.value = amount;
         percent.textContent = `${amount}%`;
+        if (received >= total) eta.textContent = "";
         if (elapsed < .55 || !received || received >= total) return;
         const seconds = Math.ceil(elapsed * (total - received) / received);
         eta.textContent = seconds < 60 ? `About ${seconds} sec left`
@@ -341,24 +351,23 @@ const gameLoading = (() => {
 
     function ready() {
         card.hidden = true;
-        const button = document.querySelector("#play");
-        button.disabled = false;
-        document.querySelector("#main-actions").hidden = false;
-        document.querySelector("#start").classList.remove("is-loading");
     }
 
-    function failed(error, message) {
+    function failed(error, needsReload) {
         console.error(error);
-        phase.textContent = message;
+        phase.textContent = needsReload ? "Couldn't prepare the game world." : "Couldn't load the game.";
         percent.textContent = eta.textContent = "";
         progress.hidden = true;
-        retry.hidden = false;
+        retry.textContent = needsReload ? "Reload Page" : "Try Again";
+        retry.hidden = back.hidden = false;
+        retry.focus();
     }
 
     function openOnSite() {
         phase.textContent = "Open this build on GitHub Pages.";
         progress.hidden = eta.hidden = true;
-        document.querySelector("#loading-site").hidden = false;
+        site.hidden = back.hidden = false;
+        site.focus();
     }
 
     // Let the browser show the phase before mesh decoding or the first WebGL render.
@@ -372,7 +381,7 @@ const gameLoading = (() => {
         });
     }
 
-    return {downloaded, preparing, ready, failed, openOnSite, paint};
+    return {begin, downloaded, preparing, ready, failed, openOnSite, paint};
 })();
 
 async function fetchGamePack(url, expectedSize) {
@@ -429,29 +438,297 @@ async function unpackGameAssets(pack) {
 }
 
 async function loadPublishedGame(packUrl, packSize, runtimeUrl) {
-    if (location.protocol === "file:") {
-        gameLoading.openOnSite();
-        return;
-    }
-    try {
+    if (!globalThis.childhoodAssets) {
         const pack = await fetchGamePack(packUrl, packSize);
         gameLoading.preparing();
         await gameLoading.paint();
         globalThis.childhoodAssets = await unpackGameAssets(pack);
-        await new Promise((resolve, reject) => {
-            const runtime = document.createElement("script");
-            runtime.src = runtimeUrl;
-            runtime.onload = resolve;
-            runtime.onerror = () => reject(new Error("Runtime load failed"));
-            document.head.append(runtime);
-        });
-        await launchChildhood();
-    } catch (error) {
-        gameLoading.failed(error, "Couldn't load the game.");
     }
+    if (typeof launchChildhood === "function") return;
+    await new Promise((resolve, reject) => {
+        const runtime = document.createElement("script");
+        runtime.src = runtimeUrl;
+        runtime.onload = resolve;
+        runtime.onerror = () => {
+            runtime.remove();
+            reject(new Error("Runtime load failed"));
+        };
+        document.head.append(runtime);
+    });
+}
+
+async function loadLocalGame() {
+    if (document.readyState === "loading") {
+        await new Promise(resolve => document.addEventListener("DOMContentLoaded", resolve, {once: true}));
+    }
+    if (typeof launchChildhood === "function") return;
+    const runtime = document.createElement("script");
+    runtime.textContent = document.querySelector("#local-game-runtime").textContent;
+    document.head.append(runtime);
 }
 
 </script>
-<script>loadPublishedGame("world.7c0c07132d579a2f.bin", 13190829, "game.cff44f9cc44decf4.js");</script>
+<script>
+"use strict";
+
+const saveSlot = "childhood.save";
+const saveVersion = 1;
+
+function readSavedGame(acceptsState = state => state !== null && typeof state === "object") {
+    let contents;
+    try {
+        contents = localStorage.getItem(saveSlot);
+    } catch {
+        return {ok: false, message: "Saved games are unavailable in this browser."};
+    }
+    if (contents === null) return {ok: false, message: "No saved game yet."};
+    let record;
+    try {
+        record = JSON.parse(contents);
+    } catch {
+        return {ok: false, message: "This save could not be read."};
+    }
+    if (record?.version !== saveVersion || !Number.isFinite(record.savedAt) || record.savedAt < 0 ||
+        record.savedAt > 8640000000000000 || !acceptsState(record.state)) {
+        return {ok: false, message: "This saved game is incompatible or damaged."};
+    }
+    return {ok: true, savedAt: record.savedAt, state: record.state};
+}
+
+function unlockOpeningAudio() {
+    const Context = window.AudioContext ?? window.webkitAudioContext;
+    if (!Context) return null;
+    try {
+        const context = new Context();
+        context.resume().catch(() => {});
+        return context;
+    } catch {
+        return null;
+    }
+}
+
+function createGameMenu(loadRuntime) {
+    const main = document.querySelector("#start");
+    const actions = document.querySelector("#main-actions");
+    const play = document.querySelector("#play");
+    const load = document.querySelector("#load-game");
+    const about = document.querySelector("#about-game");
+    const aboutPanel = document.querySelector("#about-panel");
+    const aboutBack = document.querySelector("#about-back");
+    const mainStatus = document.querySelector("#main-status");
+    const pausePanel = document.querySelector("#pause-menu");
+    const resume = document.querySelector("#resume-game");
+    const save = document.querySelector("#save-game");
+    const pauseStatus = document.querySelector("#pause-status");
+    const exitPanel = document.querySelector("#exit-panel");
+    const exitBack = document.querySelector("#exit-back");
+    const inspect = new URLSearchParams(location.search).get("characters") === "1";
+    const dateFormat = new Intl.DateTimeFormat(undefined, {dateStyle: "medium", timeStyle: "short"});
+    let mode = "main", pausedFrom = "game", opening, capturePending = null;
+    let canvas, walk, createOpening, attemptedAction, reloadOnRetry = false;
+
+    function show(next) {
+        mode = next;
+        main.hidden = next !== "main" && next !== "about" && next !== "loading";
+        actions.hidden = next !== "main";
+        aboutPanel.hidden = next !== "about";
+        mainStatus.hidden = next !== "main";
+        pausePanel.hidden = next !== "pause";
+        exitPanel.hidden = next !== "exit";
+        if (next !== "loading") gameLoading.ready();
+        if (canvas) canvas.hidden = !main.hidden || next === "exit";
+        walk?.setActive(next === "game");
+    }
+
+    function refreshSave() {
+        const info = walk ? walk.savedGameInfo() : readSavedGame();
+        load.disabled = !info.ok;
+        mainStatus.textContent = info.ok
+            ? `Last saved ${dateFormat.format(info.savedAt)}`
+            : info.message ?? "No saved game yet.";
+    }
+
+    function mainMenu() {
+        opening?.stop();
+        show("main");
+        refreshSave();
+        play.focus();
+    }
+
+    function pause(previous) {
+        pausedFrom = previous;
+        if (previous === "intro") opening.setPaused(true);
+        show("pause");
+        save.disabled = previous === "intro";
+        pauseStatus.textContent = save.disabled ? "You can save after the opening." : "";
+        resume.focus();
+        if (document.pointerLockElement === canvas) document.exitPointerLock();
+    }
+
+    function captureFailed() {
+        if (!capturePending) return;
+        capturePending = null;
+        if (mode === "pause" && pausedFrom === "game") {
+            pauseStatus.textContent = "Mouse capture was blocked. Click Continue to try again.";
+        }
+    }
+
+    function capture() {
+        if (capturePending) return;
+        if (document.pointerLockElement === canvas) {
+            show("game");
+            return;
+        }
+        const request = {};
+        capturePending = request;
+        pauseStatus.textContent = "";
+        walk.unlockAudio();
+        try {
+            canvas.requestPointerLock()?.catch(() => {
+                if (capturePending === request) captureFailed();
+            });
+        } catch {
+            captureFailed();
+        }
+    }
+
+    function enterGame() {
+        pause("game");
+        capture();
+    }
+
+    function newGame(audioContext) {
+        walk.resetGame();
+        if (createOpening) {
+            opening ??= createOpening();
+            show("intro");
+            opening.start(enterGame, audioContext);
+            if (document.hidden) pause("intro");
+        } else {
+            audioContext?.close().catch(() => {});
+            enterGame();
+        }
+    }
+
+    function loadGame() {
+        const result = walk.loadGame();
+        if (result.ok) {
+            enterGame();
+        } else {
+            mainMenu();
+            mainStatus.textContent = result.message ?? "Couldn't load the saved game.";
+        }
+    }
+
+    async function launch(action) {
+        const openingAudio = () => action === newGame && !inspect ? unlockOpeningAudio() : null;
+        if (walk) {
+            action(openingAudio());
+            return;
+        }
+        if (reloadOnRetry) {
+            location.reload();
+            return;
+        }
+        attemptedAction = action;
+        show("loading");
+        gameLoading.begin();
+        if (!loadRuntime) {
+            gameLoading.openOnSite();
+            return;
+        }
+        // Request audio while the menu click still grants browser activation.
+        const audioContext = openingAudio();
+        try {
+            await loadRuntime();
+            if (typeof launchChildhood !== "function") throw new Error("Runtime did not start");
+            reloadOnRetry = true;
+            ({canvas, walk, createOpening} = await launchChildhood(menu));
+            reloadOnRetry = false;
+        } catch (error) {
+            audioContext?.close().catch(() => {});
+            gameLoading.failed(error, reloadOnRetry);
+            return;
+        }
+        action(audioContext);
+    }
+
+    play.addEventListener("click", () => launch(newGame));
+    load.addEventListener("click", () => launch(loadGame));
+    document.querySelector("#loading-retry").addEventListener("click", () => launch(attemptedAction));
+    document.querySelector("#loading-back").addEventListener("click", mainMenu);
+    about.addEventListener("click", () => {
+        show("about");
+        aboutBack.focus();
+    });
+    aboutBack.addEventListener("click", () => {
+        show("main");
+        about.focus();
+    });
+    resume.addEventListener("click", () => {
+        if (pausedFrom === "intro") {
+            show("intro");
+            opening.setPaused(false);
+        } else {
+            capture();
+        }
+    });
+    save.addEventListener("click", () => {
+        const result = walk.saveGame();
+        pauseStatus.textContent = result.ok ? "Game saved." : result.message ?? "Couldn't save the game.";
+    });
+    document.querySelector("#main-menu").addEventListener("click", mainMenu);
+    document.querySelector("#exit-game").addEventListener("click", () => {
+        opening?.stop();
+        show("exit");
+        exitBack.focus();
+    });
+    exitBack.addEventListener("click", mainMenu);
+
+    document.addEventListener("pointerlockchange", () => {
+        const locked = document.pointerLockElement === canvas;
+        const requested = capturePending;
+        if (locked) capturePending = null;
+        if (locked && mode === "pause" && pausedFrom === "game" && requested) {
+            show("game");
+        } else if (locked && mode !== "game") {
+            document.exitPointerLock();
+        } else if (!locked && mode === "game") {
+            pause("game");
+        }
+    });
+    document.addEventListener("pointerlockerror", captureFailed);
+    document.addEventListener("keydown", event => {
+        if (event.code !== "Escape" || event.repeat) return;
+        if (mode === "game" || mode === "intro") {
+            event.preventDefault();
+            pause(mode);
+        } else if (mode === "about") {
+            aboutBack.click();
+        }
+    });
+    document.addEventListener("visibilitychange", () => {
+        if (document.hidden && (mode === "game" || mode === "intro")) pause(mode);
+    });
+    window.addEventListener("storage", () => {
+        if (mode === "main" || mode === "about") refreshSave();
+    });
+
+    const menu = {
+        get mode() { return mode; },
+        get opening() { return mode === "intro" || mode === "pause" && pausedFrom === "intro" ? opening : null; },
+    };
+    if (inspect) {
+        document.querySelector("#title").textContent = "Character Preview";
+        play.textContent = "Inspect";
+    }
+    play.disabled = false;
+    mainMenu();
+    return menu;
+}
+
+createGameMenu(location.protocol === "file:" ? null : () => loadPublishedGame("world.d7e9725d92f695d5.bin", 13190669, "game.cdc3a830e40ea29d.js"));
+</script>
+
 </body>
 </html>
