@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Morning at the Dacha — Childhood</title>
 <link rel="icon" href="data:,">
-<link rel="preload" href="game.54553a5e5e70a492.js" as="script">
+<link rel="preload" href="game.cff44f9cc44decf4.js" as="script">
 <style>
 :root { color-scheme: dark; font-family: system-ui, sans-serif; --cream: #fff1d2; --dark: #252c20; }
 * { box-sizing: border-box; }
@@ -133,6 +133,42 @@ kbd { display: inline-block; padding: 2px 6px; border: 1px solid #e5d5938a; bord
 .crosshair.aiming { background: #fff1d2; box-shadow: 0 0 0 1px #262f22a0; }
 .crosshair.aiming::before, .crosshair.aiming::after { content: ""; position: absolute; top: 50%; left: 50%; width: 11px; height: 1px; background: #fff1d2; transform: translate(-50%, -50%); }
 .crosshair.aiming::after { transform: translate(-50%, -50%) rotate(90deg); }
+#right-status { grid-column: 3; grid-row: 1; display: grid; justify-items: end; gap: 7px; }
+#right-status #opponent { grid-area: auto; max-width: 100%; }
+#mission-objective { width: min(250px, 100%); min-width: 0; border-left: 3px solid #92d75d; }
+.mission-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 3px 8px; margin-bottom: 5px; }
+.mission-header strong { color: #eaf3c5; font-size: clamp(13px, 1.9vw, 15px); }
+#mission-timer { padding: 3px 7px; border: 1px solid #aeb77e62; border-radius: 4px; color: #fff3d4; background: #192217; font-size: clamp(16px, 2.4vw, 21px); font-weight: 750; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+#mission-objective.urgent #mission-timer { color: #ffe2cc; border-color: #e09870; background: #633b2c; }
+#mission-instruction { display: block; line-height: 1.4; }
+#mission-balance { width: min(296px, 36vw); padding: 10px 12px 12px; }
+.balance-labels { display: flex; gap: 6px; align-items: center; justify-content: space-between; }
+.balance-labels strong { text-align: center; }
+.balance-labels kbd { margin: 0; padding: 2px 4px; color: #f0dfb8; white-space: nowrap; }
+.balance-track { position: relative; height: 11px; margin: 15px 3px 1px; border: 1px solid #2c3025; border-radius: 5px; background: linear-gradient(90deg, #d95549 0%, #dd9455 16%, #a2b876 39% 61%, #dd9455 84%, #d95549 100%); }
+.balance-track::before { position: absolute; inset: -2px auto -2px 50%; width: 2px; transform: translateX(-50%); background: #252c20; border-radius: 1px; content: ""; }
+.balance-track::after { position: absolute; top: -12px; left: clamp(0%, var(--balance-position, 50%), 100%); width: 15px; height: 14px; transform: translateX(-50%); background: #fff2d6; clip-path: polygon(0 0, 100% 0, 50% 100%); content: ""; }
+#mission-balance.at-risk { border-color: #da9260; }
+#mission-balance.at-risk .balance-track::after { background: #ffba78; }
+@media (max-width: 620px) {
+  #right-status { width: min(250px, 42vw); justify-self: end; }
+  #mission-objective { padding: 8px 5px; }
+  .mission-header { flex-wrap: nowrap; gap: 4px; }
+  .mission-header strong { font-size: clamp(11px, 3.6vw, 12px); white-space: nowrap; }
+  #mission-timer { padding: 3px; font-size: 14px; }
+  #mission-balance { width: min(296px, calc(100vw - 36px)); grid-column: 1 / -1; grid-row: 1; justify-self: center; }
+  #combat-hud:has(#mission-balance:not([hidden])) #center-status { display: contents; }
+  #combat-hud:has(#mission-balance:not([hidden])) :is(#player-status, #right-status) { grid-row: 2; }
+  #center-status:has(#mission-balance:not([hidden])) :is(#stomach-status, #throw-charge) { grid-column: 1 / -1; justify-self: center; }
+  #center-status:has(#mission-balance:not([hidden])) #stomach-status { grid-row: 3; }
+  #center-status:has(#mission-balance:not([hidden])) #throw-charge { grid-row: 4; }
+  #center-status:has(#mission-balance:not([hidden])):has(#stomach-status[hidden]) #throw-charge { grid-row: 3; }
+}
+#mission-scene { position: fixed; z-index: 3; inset: 0; pointer-events: none; }
+#mission-scene::before, #mission-scene::after { position: absolute; inset: 0 0 auto; height: clamp(18px, 5vh, 52px); background: #101515; content: ""; }
+#mission-scene::after { inset: auto 0 0; }
+#mission-line { position: absolute; bottom: clamp(45px, 10vh, 95px); left: 50%; transform: translateX(-50%); width: max-content; max-width: min(90vw, 660px); padding: 8px 14px; background: #101515eb; border-radius: 5px; font-size: clamp(14px, 2.2vw, 20px); text-align: center; }
+#mission-speaker { color: #cae4a5; }
 </style>
 </head>
 <body>
@@ -159,13 +195,13 @@ kbd { display: inline-block; padding: 2px 6px; border: 1px solid #e5d5938a; bord
     </div>
     <div class="about-panel" id="about-panel" aria-labelledby="about-title" hidden>
       <h2 id="about-title">About the Game</h2>
-      <p>On a summer Saturday, Misha heads to the dacha with his parents in their old Zaporozhets. Explore the village at your own pace. Climb a fence, pick apples, or jump off the pier into the pond.</p>
+      <p>On a summer Saturday, Kostya heads to the dacha with his parents in their old Zaporozhets. Explore the village at your own pace. Climb a fence, pick apples, or jump off the pier into the pond.</p>
       <details class="sound-credits">
         <summary>Bird recordings</summary>
         <ul>
-          <li><a href="https://commons.wikimedia.org/wiki/File:Corvus_cornix.ogg" target="_blank" rel="noopener">Hooded crow</a> by Oona Räisänen, public domain</li>
-          <li><a href="https://commons.wikimedia.org/wiki/File:Turdus_philomelos_815.ogg" target="_blank" rel="noopener">Song thrush</a> by Barracuda1983, <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a></li>
-          <li><a href="https://commons.wikimedia.org/wiki/File:Parus_major_15mars2011.ogg" target="_blank" rel="noopener">Great tit</a> by Dengis Chantal, <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Corvus_cornix.ogg" target="_blank" rel="noopener">Hooded crow</a> by Oona Räisänen, public domain. Edited excerpt.</li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Taltrast.ogg" target="_blank" rel="noopener">Song thrush</a> by Jonn Leffmann, <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>. Edited excerpt.</li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Parus_major_15mars2011.ogg" target="_blank" rel="noopener">Great tit</a> by Dengis Chantal, <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>. Edited for the game.</li>
         </ul>
         <p>Excerpts edited for length, volume and background noise.</p>
       </details>
@@ -232,6 +268,10 @@ kbd { display: inline-block; padding: 2px 6px; border: 1px solid #e5d5938a; bord
     </div>
   </div>
   <div id="center-status">
+    <div id="mission-balance" class="status" hidden>
+      <div class="balance-labels"><kbd>A / ←</kbd><strong id="mission-balance-label">Balance the bucket</strong><kbd>D / →</kbd></div>
+      <div id="mission-balance-meter" class="balance-track" role="meter" aria-labelledby="mission-balance-label" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0"></div>
+    </div>
     <div id="stomach-status" class="status" hidden>
       <div class="stomach-header">
         <span class="stomach-icon" aria-hidden="true"></span>
@@ -248,13 +288,22 @@ kbd { display: inline-block; padding: 2px 6px; border: 1px solid #e5d5938a; bord
       <progress id="throw-distance" max="1" value="0"></progress>
     </div>
   </div>
-  <div id="opponent" class="status" hidden>
-    <label for="opponent-health" id="opponent-name">Opponent</label><progress id="opponent-health" max="100" value="100"></progress>
-    <small id="opponent-vitals"></small>
+  <div id="right-status">
+    <div id="mission-objective" class="status" hidden>
+      <div class="mission-header"><strong>Fetch Water</strong><time id="mission-timer" role="timer" aria-label="Time remaining" hidden>3:00</time></div>
+      <span id="mission-instruction" role="status"></span>
+    </div>
+    <div id="opponent" class="status" hidden>
+      <label for="opponent-health" id="opponent-name">Opponent</label><progress id="opponent-health" max="100" value="100"></progress>
+      <small id="opponent-vitals"></small>
+    </div>
   </div>
 </div>
 <div class="hint" id="hint" hidden><kbd>E</kbd><span></span></div>
 <div class="crosshair" id="crosshair" hidden></div>
+<section id="mission-scene" aria-label="Fetch Water cutscene" hidden>
+  <p id="mission-line" aria-live="polite"><strong id="mission-speaker"></strong> <span></span></p>
+</section>
 <section id="opening" aria-label="Opening cutscene" hidden>
   <div id="opening-curtain" aria-hidden="true"></div>
   <p id="opening-time" hidden></p>
@@ -403,6 +452,6 @@ async function loadPublishedGame(packUrl, packSize, runtimeUrl) {
 }
 
 </script>
-<script>loadPublishedGame("world.1e69c4f2bbd138dd.bin", 13430982, "game.54553a5e5e70a492.js");</script>
+<script>loadPublishedGame("world.7c0c07132d579a2f.bin", 13190829, "game.cff44f9cc44decf4.js");</script>
 </body>
 </html>
