@@ -217,7 +217,8 @@ kbd { display: inline-block; padding: 2px 6px; border: 1px solid #e5d5938a; bord
       <h2 class="menu-title" id="pause-title">Paused</h2>
       <div class="menu-actions">
         <button class="primary" id="resume-game" type="button">Continue</button>
-        <button class="primary secondary" id="save-game" type="button">Save Game</button>
+        <button class="secondary" id="save-game" type="button">Save Game</button>
+        <button class="secondary" id="pause-load-game" type="button" disabled>Load Game</button>
         <button class="secondary" id="main-menu" type="button">Main Menu</button>
         <button class="secondary" id="exit-game" type="button">Exit Game</button>
       </div>
@@ -519,6 +520,7 @@ function createGameMenu(loadRuntime) {
     const pausePanel = document.querySelector("#pause-menu");
     const resume = document.querySelector("#resume-game");
     const save = document.querySelector("#save-game");
+    const pauseLoad = document.querySelector("#pause-load-game");
     const pauseStatus = document.querySelector("#pause-status");
     const exitPanel = document.querySelector("#exit-panel");
     const exitBack = document.querySelector("#exit-back");
@@ -560,6 +562,7 @@ function createGameMenu(loadRuntime) {
         if (previous === "intro") opening.setPaused(true);
         show("pause");
         save.disabled = previous === "intro";
+        pauseLoad.disabled = !walk.savedGameInfo().ok;
         pauseStatus.textContent = save.disabled ? "You can save after the opening." : "";
         resume.focus();
         if (document.pointerLockElement === canvas) document.exitPointerLock();
@@ -611,9 +614,12 @@ function createGameMenu(loadRuntime) {
     }
 
     function loadGame() {
-        const result = walk.loadGame();
+        const result = walk.loadGame(() => opening?.stop());
         if (result.ok) {
             enterGame();
+        } else if (mode === "pause") {
+            pauseLoad.disabled = true;
+            pauseStatus.textContent = result.message ?? "Couldn't load the saved game.";
         } else {
             mainMenu();
             mainStatus.textContent = result.message ?? "Couldn't load the saved game.";
@@ -655,6 +661,7 @@ function createGameMenu(loadRuntime) {
 
     play.addEventListener("click", () => launch(newGame));
     load.addEventListener("click", () => launch(loadGame));
+    pauseLoad.addEventListener("click", loadGame);
     document.querySelector("#loading-retry").addEventListener("click", () => launch(attemptedAction));
     document.querySelector("#loading-back").addEventListener("click", mainMenu);
     about.addEventListener("click", () => {
@@ -675,6 +682,7 @@ function createGameMenu(loadRuntime) {
     });
     save.addEventListener("click", () => {
         const result = walk.saveGame();
+        if (result.ok) pauseLoad.disabled = false;
         pauseStatus.textContent = result.ok ? "Game saved." : result.message ?? "Couldn't save the game.";
     });
     document.querySelector("#main-menu").addEventListener("click", mainMenu);
@@ -712,6 +720,7 @@ function createGameMenu(loadRuntime) {
     });
     window.addEventListener("storage", () => {
         if (mode === "main" || mode === "about") refreshSave();
+        if (mode === "pause") pauseLoad.disabled = !walk.savedGameInfo().ok;
     });
 
     const menu = {
@@ -727,7 +736,7 @@ function createGameMenu(loadRuntime) {
     return menu;
 }
 
-createGameMenu(location.protocol === "file:" ? null : () => loadPublishedGame("world.d7e9725d92f695d5.bin", 13190669, "game.cdc3a830e40ea29d.js"));
+createGameMenu(location.protocol === "file:" ? null : () => loadPublishedGame("world.2e78db2634e6a861.bin", 13293066, "game.e298b45e161f0527.js"));
 </script>
 
 </body>
