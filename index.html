@@ -149,6 +149,14 @@ kbd { display: inline-block; padding: 2px 6px; border: 1px solid #e5d5938a; bord
 .balance-track::after { position: absolute; top: -12px; left: clamp(0%, var(--balance-position, 50%), 100%); width: 15px; height: 14px; transform: translateX(-50%); background: #fff2d6; clip-path: polygon(0 0, 100% 0, 50% 100%); content: ""; }
 #mission-balance.at-risk { border-color: #da9260; }
 #mission-balance.at-risk .balance-track::after { background: #ffba78; }
+#mission-fatigue { width: min(94px, 24vw); padding: 8px 7px; text-align: center; }
+#mission-fatigue strong { color: #eaf3c5; }
+#mission-fatigue-meter { position: relative; width: 14px; height: clamp(48px, 13vh, 105px); margin: 7px auto;
+  overflow: hidden; border: 1px solid #aeb77e62; border-radius: 6px; background: #192217; }
+#mission-fatigue-meter::after { position: absolute; inset: auto 0 0; height: var(--fatigue, 0%); content: "";
+  background: linear-gradient(0deg, #a5b66d, #e1ad61 68%, #e17a5d); }
+#mission-fatigue.high #mission-fatigue-meter::after { background: linear-gradient(0deg, #e1ad61, #e17a5d); }
+#mission-fatigue-hint kbd { padding: 0 3px; margin-right: 2px; }
 @media (max-width: 620px) {
   #right-status { width: min(250px, 42vw); justify-self: end; }
   #mission-objective { padding: 8px 5px; }
@@ -168,6 +176,16 @@ kbd { display: inline-block; padding: 2px 6px; border: 1px solid #e5d5938a; bord
 #mission-scene::after { inset: auto 0 0; }
 #mission-line { position: absolute; bottom: clamp(45px, 10vh, 95px); left: 50%; transform: translateX(-50%); width: max-content; max-width: min(90vw, 660px); padding: 8px 14px; background: #101515eb; border-radius: 5px; font-size: clamp(14px, 2.2vw, 20px); text-align: center; }
 #mission-speaker { color: #cae4a5; }
+.child-dialogue-line {
+  position: fixed; z-index: 1; transform: translate(-50%, -100%); pointer-events: none;
+  width: max-content; max-width: min(185px, 42vw); border-radius: 7px; padding: 5px 8px;
+  background: #192017ea; color: #fff7dc; font-size: clamp(12px, 2.8vw, 14px); line-height: 1.25;
+  text-align: center; box-shadow: 0 1px 5px #0006;
+}
+.child-dialogue-line::after {
+  position: absolute; top: 100%; left: calc(50% - 4px); width: 0; height: 0; content: "";
+  border: 4px solid transparent; border-top-color: #192017ea;
+}
 </style>
 </head>
 <body>
@@ -294,6 +312,12 @@ kbd { display: inline-block; padding: 2px 6px; border: 1px solid #e5d5938a; bord
       <div class="mission-header"><strong>Fetch Water</strong><time id="mission-timer" role="timer" aria-label="Time remaining" hidden>3:00</time></div>
       <span id="mission-instruction" role="status"></span>
     </div>
+    <div id="mission-fatigue" class="status" hidden>
+      <strong id="mission-fatigue-label">Fatigue</strong>
+      <div id="mission-fatigue-meter" role="meter" aria-labelledby="mission-fatigue-label" aria-valuemin="0"
+        aria-valuemax="100" aria-valuenow="0"></div>
+      <small id="mission-fatigue-hint"><kbd>G</kbd><span>Set down</span></small>
+    </div>
     <div id="opponent" class="status" hidden>
       <label for="opponent-health" id="opponent-name">Opponent</label><progress id="opponent-health" max="100" value="100"></progress>
       <small id="opponent-vitals"></small>
@@ -302,6 +326,7 @@ kbd { display: inline-block; padding: 2px 6px; border: 1px solid #e5d5938a; bord
 </div>
 <div class="hint" id="hint" hidden><kbd>E</kbd><span></span></div>
 <div class="crosshair" id="crosshair" hidden></div>
+<div id="village-child-dialogue" aria-live="off"></div>
 <section id="mission-scene" aria-label="Fetch Water cutscene" hidden>
   <p id="mission-line" aria-live="polite"><strong id="mission-speaker"></strong> <span></span></p>
 </section>
@@ -736,7 +761,7 @@ function createGameMenu(loadRuntime) {
     return menu;
 }
 
-createGameMenu(location.protocol === "file:" ? null : () => loadPublishedGame("world.28f401aa266ecaad.bin", 13303101, "game.2f371ab57533b96c.js"));
+createGameMenu(location.protocol === "file:" ? null : () => loadPublishedGame("world.df5812efa3c3b988.bin", 13349963, "game.a07a2105322d6b71.js"));
 </script>
 
 </body>
