@@ -553,6 +553,7 @@ function createGameMenu(loadRuntime) {
     const dateFormat = new Intl.DateTimeFormat(undefined, {dateStyle: "medium", timeStyle: "short"});
     let mode = "main", pausedFrom = "game", opening, capturePending = null;
     let canvas, walk, createOpening, attemptedAction, reloadOnRetry = false;
+    let missionPlaying = false;
 
     function show(next) {
         mode = next;
@@ -621,8 +622,24 @@ function createGameMenu(loadRuntime) {
     }
 
     function enterGame() {
+        missionPlaying = walk.inCutscene();
+        if (missionPlaying) {
+            show("game");
+            return;
+        }
         pause("game");
         capture();
+    }
+
+    function updateCutscene() {
+        if (mode !== "game") return;
+        const playing = walk.inCutscene();
+        if (playing === missionPlaying) return;
+        missionPlaying = playing;
+        if (playing) {
+            // Release capture so the browser leaves Escape available to the scene.
+            if (document.pointerLockElement === canvas) document.exitPointerLock();
+        } else if (document.pointerLockElement !== canvas) enterGame();
     }
 
     function newGame(audioContext) {
@@ -701,6 +718,8 @@ function createGameMenu(loadRuntime) {
         if (pausedFrom === "intro") {
             show("intro");
             opening.setPaused(false);
+        } else if (walk.inCutscene()) {
+            enterGame();
         } else {
             capture();
         }
@@ -726,16 +745,20 @@ function createGameMenu(loadRuntime) {
             show("game");
         } else if (locked && mode !== "game") {
             document.exitPointerLock();
-        } else if (!locked && mode === "game") {
+        } else if (!locked && mode === "game" && !missionPlaying) {
             pause("game");
         }
     });
     document.addEventListener("pointerlockerror", captureFailed);
     document.addEventListener("keydown", event => {
         if (event.code !== "Escape" || event.repeat) return;
-        if (mode === "game" || mode === "intro") {
+        if (mode === "intro") {
             event.preventDefault();
-            pause(mode);
+            opening.skip();
+        } else if (mode === "game") {
+            event.preventDefault();
+            if (walk.skipCutscene()) updateCutscene();
+            else pause("game");
         } else if (mode === "about") {
             aboutBack.click();
         }
@@ -751,6 +774,7 @@ function createGameMenu(loadRuntime) {
     const menu = {
         get mode() { return mode; },
         get opening() { return mode === "intro" || mode === "pause" && pausedFrom === "intro" ? opening : null; },
+        updateCutscene,
     };
     if (inspect) {
         document.querySelector("#title").textContent = "Character Preview";
@@ -761,7 +785,7 @@ function createGameMenu(loadRuntime) {
     return menu;
 }
 
-createGameMenu(location.protocol === "file:" ? null : () => loadPublishedGame("world.df5812efa3c3b988.bin", 13349963, "game.88cd4bb10d7aa655.js"));
+createGameMenu(location.protocol === "file:" ? null : () => loadPublishedGame("world.78c308a1f9e0c724.bin", 13349829, "game.f01bdff054dadac2.js"));
 </script>
 
 </body>
