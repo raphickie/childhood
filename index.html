@@ -97,9 +97,7 @@ button:focus-visible { outline: 2px solid white; outline-offset: 3px; }
 .equipment[data-item="tomato"] .equipment-icon { background-position-y: -252px; }
 .equipment-slot { display: block; color: #cfda9e; font: 700 22px/1 system-ui, sans-serif; font-variant-numeric: tabular-nums; }
 #equipped { display: block; margin-top: 3px; font-size: 11px; font-weight: 600; }
-.inventory { display: flex; flex-wrap: wrap; gap: 2px 8px; color: #d7d2b3; margin-top: 4px; font-size: 10px; }
-.inventory span { white-space: nowrap; }
-.inventory .selected-item { color: #fff1d2; text-decoration: underline; text-underline-offset: 2px; }
+.equipment-count { margin-left: auto; align-self: end; padding: 2px 3px; color: #fff1d2; font-size: 14px; font-variant-numeric: tabular-nums; }
 #center-status { grid-column: 2; grid-row: 1; display: grid; justify-items: center; gap: 7px; }
 #throw-charge { width: min(184px, 45vw); text-align: center; }
 #opponent { grid-column: 3; grid-row: 1; justify-self: end; }
@@ -176,6 +174,14 @@ kbd { display: inline-block; padding: 2px 6px; border: 1px solid #e5d5938a; bord
 #mission-scene::after { inset: auto 0 0; }
 #mission-line { position: absolute; bottom: clamp(45px, 10vh, 95px); left: 50%; transform: translateX(-50%); width: max-content; max-width: min(90vw, 660px); padding: 8px 14px; background: #101515eb; border-radius: 5px; font-size: clamp(14px, 2.2vw, 20px); text-align: center; }
 #mission-speaker { color: #cae4a5; }
+#mission-passed { position: fixed; z-index: 3; top: 24%; left: 50%; width: min(94vw, 660px);
+  transform: translateX(-50%); pointer-events: none; text-align: center; color: #f9d77c;
+  text-shadow: 0 2px 1px #352a1a, 0 4px 14px #151b12; font-family: Georgia, serif; }
+#mission-passed:not([hidden]) { animation: mission-passed-in 280ms ease-out both; }
+#mission-passed strong { display: block; font-size: clamp(32px, 7vw, 65px); line-height: 1.02; letter-spacing: -.025em; }
+#mission-passed span { display: block; margin-top: .45em; color: #fff1cd; font: 700 clamp(14px, 2.4vw, 21px) system-ui, sans-serif; }
+@keyframes mission-passed-in { from { opacity: 0; transform: translate(-50%, 8px); } }
+@media (prefers-reduced-motion: reduce) { #mission-passed:not([hidden]) { animation: none; } }
 .child-dialogue-line {
   position: fixed; z-index: 1; transform: translate(-50%, -100%); pointer-events: none;
   width: max-content; max-width: min(185px, 42vw); border-radius: 7px; padding: 5px 8px;
@@ -276,15 +282,9 @@ kbd { display: inline-block; padding: 2px 6px; border: 1px solid #e5d5938a; bord
     <div id="equipment" class="equipment" data-item="fist" role="status" aria-label="Equipped item">
       <span class="equipment-icon" aria-hidden="true"></span>
       <div><span id="equipped-slot" class="equipment-slot">1</span><strong id="equipped">Fist</strong></div>
+      <b id="equipped-count" class="equipment-count" hidden></b>
     </div>
     <label for="health">Health</label><progress id="health" max="100" value="100"></progress>
-    <div class="inventory">
-      <span>Apples <b id="apple-count">0/5</b></span>
-      <span>Stones <b id="pebble-count">0/7</b></span>
-      <span>Flowers <b id="flower-count">0/5</b></span>
-      <span>Mushrooms <b id="mushroom-count">0</b></span>
-      <span hidden>Tomatoes <b id="tomato-count">0/5</b></span>
-    </div>
   </div>
   <div id="center-status">
     <div id="mission-balance" class="status" hidden>
@@ -330,6 +330,7 @@ kbd { display: inline-block; padding: 2px 6px; border: 1px solid #e5d5938a; bord
 <section id="mission-scene" aria-label="Fetch Water cutscene" hidden>
   <p id="mission-line" aria-live="polite"><strong id="mission-speaker"></strong> <span></span></p>
 </section>
+<div id="mission-passed" role="status" hidden><strong>Mission Passed</strong><span>Family Respect +++</span></div>
 <section id="opening" aria-label="Opening cutscene" hidden>
   <div id="opening-curtain" aria-hidden="true"></div>
   <p id="opening-time" hidden></p>
@@ -785,7 +786,7 @@ function createGameMenu(loadRuntime) {
     return menu;
 }
 
-createGameMenu(location.protocol === "file:" ? null : () => loadPublishedGame("world.78c308a1f9e0c724.bin", 13349829, "game.1b6d33478dbff81c.js"));
+createGameMenu(location.protocol === "file:" ? null : () => loadPublishedGame("world.87adaeca55b4d72e.bin", 13733074, "game.fb6e5cf975d2cf5a.js"));
 </script>
 
 </body>
