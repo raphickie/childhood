@@ -12,9 +12,9 @@ body { margin: 0; min-height: 100vh; overflow: hidden; background: #b9c9ae; colo
 canvas { position: fixed; inset: 0; display: block; }
 [hidden] { display: none !important; }
 .menu-screen { position: fixed; z-index: 4; inset: 0; display: grid; justify-items: center; align-items: safe center; padding: 16px; overflow: auto; overscroll-behavior: contain; }
-.start, .exit-screen { background: radial-gradient(ellipse at 40% 28%, #596748 0%, #364433 54%, #232c23 100%); }
+.start, .exit-screen, .slot-menu-background { background: radial-gradient(ellipse at 40% 28%, #596748 0%, #364433 54%, #232c23 100%); }
 .menu-card { --menu-side: clamp(20px, 4vw, 32px); width: 100%; padding: 25px var(--menu-side) 24px; background: #272f21; border: 1px solid #a79f7480; border-radius: 14px; box-shadow: 0 24px 68px #131a126e; }
-.start > .menu-card, .exit-screen > .menu-card { max-width: 476px; }
+.start > .menu-card, .exit-screen > .menu-card, #save-slots > .menu-card { max-width: 476px; }
 .start > .menu-card { overflow: hidden; }
 .loading-illustration { position: relative; width: calc(100% + 2 * var(--menu-side)); aspect-ratio: 2.34; max-height: 36vh; margin: -25px calc(-1 * var(--menu-side)) 10px; background: #4c5540; }
 .loading-illustration img { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -33,6 +33,16 @@ button:focus-visible { outline: 2px solid white; outline-offset: 3px; }
 .menu-actions button:disabled { background: #2e3829; border-color: #a49e792f; color: #d5ccab8c; cursor: default; }
 .menu-status { margin-top: 12px; color: #efcf97; font-size: 13px; }
 .menu-status:empty { margin: 0; }
+.save-slot-list { display: grid; gap: 8px; }
+.save-slot { display: grid; gap: 3px; width: 100%; margin: 0; padding: 11px 14px; text-align: left;
+    background: #39432e; color: var(--cream); border: 1px solid #b7b08b59; }
+.save-slot:hover { background: #48543a; border-color: #d3ca97; }
+.save-slot:disabled { background: #2e3829; border-color: #a49e792f; color: #d5ccab8c; cursor: default; }
+.save-slot small { font-size: 13px; font-weight: 400; }
+.save-slot-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.save-slot-actions button { min-height: 40px; margin: 0; }
+#save-slots-back { background: #39432e; color: var(--cream); border: 1px solid #b7b08b59; }
+#save-slots-back:hover { background: #48543a; }
 .about-panel { margin-top: 20px; }
 .about-panel h2 { margin: 0 0 8px; font-size: 16px; font-weight: 650; }
 .sound-credits { margin-top: 12px; color: #e6dfc2; font-size: 13px; }
@@ -214,7 +224,7 @@ kbd { display: inline-block; padding: 2px 6px; border: 1px solid #e5d5938a; bord
     </div>
     <div class="menu-actions" id="main-actions" hidden>
       <button class="primary" id="play" type="button" disabled>New Game</button>
-      <button class="secondary" id="load-game" type="button" disabled>Load Game</button>
+      <button class="secondary" id="load-game" type="button">Load Game</button>
       <button class="secondary" id="about-game" type="button">About</button>
     </div>
     <div class="about-panel" id="about-panel" aria-labelledby="about-title" hidden>
@@ -231,7 +241,6 @@ kbd { display: inline-block; padding: 2px 6px; border: 1px solid #e5d5938a; bord
       </details>
       <div class="menu-actions"><button class="primary secondary" id="about-back" type="button">Back</button></div>
     </div>
-    <p class="menu-status" id="main-status" role="status"></p>
     <noscript><style>#loading { display: none; }</style><p>Enable JavaScript to play.</p></noscript>
   </div>
 </section>
@@ -242,7 +251,7 @@ kbd { display: inline-block; padding: 2px 6px; border: 1px solid #e5d5938a; bord
       <div class="menu-actions">
         <button class="primary" id="resume-game" type="button">Continue</button>
         <button class="secondary" id="save-game" type="button">Save Game</button>
-        <button class="secondary" id="pause-load-game" type="button" disabled>Load Game</button>
+        <button class="secondary" id="pause-load-game" type="button">Load Game</button>
         <button class="secondary" id="main-menu" type="button">Main Menu</button>
         <button class="secondary" id="exit-game" type="button">Exit Game</button>
       </div>
@@ -268,6 +277,21 @@ kbd { display: inline-block; padding: 2px 6px; border: 1px solid #e5d5938a; bord
         <li><kbd>Esc</kbd> Pause</li>
       </ul>
     </section>
+  </div>
+</section>
+<section class="menu-screen" id="save-slots" aria-labelledby="save-slots-title" role="dialog" aria-modal="true" hidden>
+  <div class="menu-card">
+    <h2 class="menu-title" id="save-slots-title">Load Game</h2>
+    <div class="save-slot-list">
+      <button class="save-slot" type="button"><strong>Slot 1</strong><small>Empty</small></button>
+      <button class="save-slot" type="button"><strong>Slot 2</strong><small>Empty</small></button>
+      <button class="save-slot" type="button"><strong>Slot 3</strong><small>Empty</small></button>
+    </div>
+    <p class="menu-status" id="save-slots-status" role="status"></p>
+    <div class="save-slot-actions">
+      <button id="save-slots-overwrite" type="button" hidden>Overwrite</button>
+      <button id="save-slots-back" type="button">Back</button>
+    </div>
   </div>
 </section>
 <section class="menu-screen exit-screen" id="exit-panel" aria-labelledby="exit-title" hidden>
@@ -498,28 +522,28 @@ async function loadLocalGame() {
 <script>
 "use strict";
 
-const saveSlot = "childhood.save";
+const saveSlots = ["childhood.save", "childhood.save.2", "childhood.save.3"];
 const saveVersion = 1;
 
-function readSavedGame(acceptsState = state => state !== null && typeof state === "object") {
+function readSavedGame(slot, acceptsState = state => state !== null && typeof state === "object") {
     let contents;
     try {
-        contents = localStorage.getItem(saveSlot);
+        contents = localStorage.getItem(slot);
     } catch {
-        return {ok: false, message: "Saved games are unavailable in this browser."};
+        return {ok: false, unavailable: true, message: "Saved games are unavailable in this browser."};
     }
     if (contents === null) return {ok: false, message: "No saved game yet."};
     let record;
     try {
         record = JSON.parse(contents);
     } catch {
-        return {ok: false, message: "This save could not be read."};
+        return {ok: false, occupied: true, message: "This save could not be read."};
     }
     if (record?.version !== saveVersion || !Number.isFinite(record.savedAt) || record.savedAt < 0 ||
         record.savedAt > 8640000000000000 || !acceptsState(record.state)) {
-        return {ok: false, message: "This saved game is incompatible or damaged."};
+        return {ok: false, occupied: true, message: "This saved game is incompatible or damaged."};
     }
-    return {ok: true, savedAt: record.savedAt, state: record.state};
+    return {ok: true, occupied: true, savedAt: record.savedAt, state: record.state};
 }
 
 function unlockOpeningAudio() {
@@ -542,12 +566,16 @@ function createGameMenu(loadRuntime) {
     const about = document.querySelector("#about-game");
     const aboutPanel = document.querySelector("#about-panel");
     const aboutBack = document.querySelector("#about-back");
-    const mainStatus = document.querySelector("#main-status");
     const pausePanel = document.querySelector("#pause-menu");
     const resume = document.querySelector("#resume-game");
     const save = document.querySelector("#save-game");
     const pauseLoad = document.querySelector("#pause-load-game");
     const pauseStatus = document.querySelector("#pause-status");
+    const slotsPanel = document.querySelector("#save-slots");
+    const slotsTitle = document.querySelector("#save-slots-title");
+    const slotsStatus = document.querySelector("#save-slots-status");
+    const slotsBack = document.querySelector("#save-slots-back");
+    const slotsOverwrite = document.querySelector("#save-slots-overwrite");
     const exitPanel = document.querySelector("#exit-panel");
     const exitBack = document.querySelector("#exit-back");
     const inspect = new URLSearchParams(location.search).get("characters") === "1";
@@ -555,32 +583,78 @@ function createGameMenu(loadRuntime) {
     let mode = "main", pausedFrom = "game", opening, capturePending = null;
     let canvas, walk, createOpening, attemptedAction, reloadOnRetry = false;
     let missionPlaying = false;
+    let slotAction = null, slotsFrom = "main", overwriteIndex = -1;
+    const slotButtons = Array.from(slotsPanel.querySelectorAll(".save-slot"));
 
     function show(next) {
         mode = next;
         main.hidden = next !== "main" && next !== "about" && next !== "loading";
         actions.hidden = next !== "main";
         aboutPanel.hidden = next !== "about";
-        mainStatus.hidden = next !== "main";
         pausePanel.hidden = next !== "pause";
+        slotsPanel.hidden = next !== "slots";
         exitPanel.hidden = next !== "exit";
         if (next !== "loading") gameLoading.ready();
-        if (canvas) canvas.hidden = !main.hidden || next === "exit";
+        if (canvas) canvas.hidden = !main.hidden || next === "exit" || next === "slots" && slotsFrom === "main";
         walk?.setActive(next === "game");
     }
 
-    function refreshSave() {
-        const info = walk ? walk.savedGameInfo() : readSavedGame();
-        load.disabled = !info.ok;
-        mainStatus.textContent = info.ok
-            ? `Last saved ${dateFormat.format(info.savedAt)}`
-            : info.message ?? "No saved game yet.";
+    function slotInfo(slot) {
+        return walk ? walk.savedGameInfo(slot) : readSavedGame(slot);
+    }
+
+    function refreshSlots(message = "") {
+        overwriteIndex = -1;
+        slotsOverwrite.hidden = true;
+        slotsStatus.textContent = message;
+        slotButtons.forEach((button, index) => {
+            const info = slotInfo(saveSlots[index]);
+            button.lastElementChild.textContent = info.ok ? dateFormat.format(info.savedAt)
+                : info.occupied || info.unavailable ? info.message : "Empty";
+            button.disabled = slotAction === "load" ? !info.ok : Boolean(info.unavailable);
+        });
+    }
+
+    function openSlots(action) {
+        slotsFrom = mode;
+        slotAction = action;
+        slotsTitle.textContent = action === "save" ? "Save Game" : "Load Game";
+        slotsPanel.classList.toggle("pause-screen", mode === "pause");
+        slotsPanel.classList.toggle("slot-menu-background", mode === "main");
+        show("slots");
+        refreshSlots();
+        (slotButtons.find(button => !button.disabled) ?? slotsBack).focus();
+    }
+
+    function closeSlots() {
+        const action = slotAction;
+        slotAction = null;
+        show(slotsFrom);
+        (slotsFrom === "main" ? load : action === "save" ? save : pauseLoad).focus();
+    }
+
+    function backFromSlots() {
+        if (overwriteIndex < 0) return closeSlots();
+        const button = slotButtons[overwriteIndex];
+        refreshSlots();
+        button.focus();
+    }
+
+    function saveToSlot(index) {
+        const result = walk.saveGame(saveSlots[index]);
+        if (result.ok) {
+            closeSlots();
+            pauseStatus.textContent = `Game saved in slot ${index + 1}.`;
+        } else {
+            refreshSlots(result.message ?? "Couldn't save the game.");
+            slotButtons[index].focus();
+        }
     }
 
     function mainMenu() {
         opening?.stop();
+        slotAction = null;
         show("main");
-        refreshSave();
         play.focus();
     }
 
@@ -589,7 +663,6 @@ function createGameMenu(loadRuntime) {
         if (previous === "intro") opening.setPaused(true);
         show("pause");
         save.disabled = previous === "intro";
-        pauseLoad.disabled = !walk.savedGameInfo().ok;
         pauseStatus.textContent = save.disabled ? "You can save after the opening." : "";
         resume.focus();
         if (document.pointerLockElement === canvas) document.exitPointerLock();
@@ -656,16 +729,15 @@ function createGameMenu(loadRuntime) {
         }
     }
 
-    function loadGame() {
-        const result = walk.loadGame(() => opening?.stop());
+    function loadGame(slot) {
+        const result = walk.loadGame(slot, () => opening?.stop());
         if (result.ok) {
+            slotAction = null;
             enterGame();
-        } else if (mode === "pause") {
-            pauseLoad.disabled = true;
-            pauseStatus.textContent = result.message ?? "Couldn't load the saved game.";
         } else {
-            mainMenu();
-            mainStatus.textContent = result.message ?? "Couldn't load the saved game.";
+            show("slots");
+            refreshSlots(result.message ?? "Couldn't load the saved game.");
+            slotsBack.focus();
         }
     }
 
@@ -703,10 +775,29 @@ function createGameMenu(loadRuntime) {
     }
 
     play.addEventListener("click", () => launch(newGame));
-    load.addEventListener("click", () => launch(loadGame));
-    pauseLoad.addEventListener("click", loadGame);
+    load.addEventListener("click", () => openSlots("load"));
+    pauseLoad.addEventListener("click", () => openSlots("load"));
+    save.addEventListener("click", () => openSlots("save"));
+    slotsBack.addEventListener("click", backFromSlots);
+    slotsOverwrite.addEventListener("click", () => saveToSlot(overwriteIndex));
+    slotButtons.forEach((button, index) => button.addEventListener("click", () => {
+        const slot = saveSlots[index];
+        if (slotAction === "load") {
+            launch(() => loadGame(slot));
+        } else if (slotInfo(slot).occupied) {
+            overwriteIndex = index;
+            slotsStatus.textContent = `Replace the saved game in slot ${index + 1}?`;
+            slotsOverwrite.hidden = false;
+            slotsOverwrite.focus();
+        } else saveToSlot(index);
+    }));
     document.querySelector("#loading-retry").addEventListener("click", () => launch(attemptedAction));
-    document.querySelector("#loading-back").addEventListener("click", mainMenu);
+    document.querySelector("#loading-back").addEventListener("click", () => {
+        if (!slotAction) return mainMenu();
+        show("slots");
+        refreshSlots();
+        slotsBack.focus();
+    });
     about.addEventListener("click", () => {
         show("about");
         aboutBack.focus();
@@ -724,11 +815,6 @@ function createGameMenu(loadRuntime) {
         } else {
             capture();
         }
-    });
-    save.addEventListener("click", () => {
-        const result = walk.saveGame();
-        if (result.ok) pauseLoad.disabled = false;
-        pauseStatus.textContent = result.ok ? "Game saved." : result.message ?? "Couldn't save the game.";
     });
     document.querySelector("#main-menu").addEventListener("click", mainMenu);
     document.querySelector("#exit-game").addEventListener("click", () => {
@@ -762,14 +848,16 @@ function createGameMenu(loadRuntime) {
             else pause("game");
         } else if (mode === "about") {
             aboutBack.click();
+        } else if (mode === "slots") {
+            event.preventDefault();
+            backFromSlots();
         }
     });
     document.addEventListener("visibilitychange", () => {
         if (document.hidden && (mode === "game" || mode === "intro")) pause(mode);
     });
-    window.addEventListener("storage", () => {
-        if (mode === "main" || mode === "about") refreshSave();
-        if (mode === "pause") pauseLoad.disabled = !walk.savedGameInfo().ok;
+    window.addEventListener("storage", event => {
+        if (mode === "slots" && (event.key === null || saveSlots.includes(event.key))) refreshSlots();
     });
 
     const menu = {
@@ -786,7 +874,7 @@ function createGameMenu(loadRuntime) {
     return menu;
 }
 
-createGameMenu(location.protocol === "file:" ? null : () => loadPublishedGame("world.87adaeca55b4d72e.bin", 13733074, "game.fb6e5cf975d2cf5a.js"));
+createGameMenu(location.protocol === "file:" ? null : () => loadPublishedGame("world.4da671fdb8c51654.bin", 13775812, "game.71f989598afc60bc.js"));
 </script>
 
 </body>
