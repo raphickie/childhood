@@ -105,6 +105,7 @@ button:focus-visible { outline: 2px solid white; outline-offset: 3px; }
 .equipment[data-item="bloom"] .equipment-icon { background-position-y: -168px; }
 .equipment[data-item="mushroom"] .equipment-icon { background-position-y: -210px; }
 .equipment[data-item="tomato"] .equipment-icon { background-position-y: -252px; }
+.equipment[data-item="wheel"] .equipment-icon { background: radial-gradient(circle, #171f17 0 29%, #bc9a67 31% 43%, #171f17 45%); }
 .equipment-slot { display: block; color: #cfda9e; font: 700 22px/1 system-ui, sans-serif; font-variant-numeric: tabular-nums; }
 #equipped { display: block; margin-top: 3px; font-size: 11px; font-weight: 600; }
 .equipment-count { margin-left: auto; align-self: end; padding: 2px 3px; color: #fff1d2; font-size: 14px; font-variant-numeric: tabular-nums; }
@@ -192,6 +193,23 @@ kbd { display: inline-block; padding: 2px 6px; border: 1px solid #e5d5938a; bord
 #mission-passed span { display: block; margin-top: .45em; color: #fff1cd; font: 700 clamp(14px, 2.4vw, 21px) system-ui, sans-serif; }
 @keyframes mission-passed-in { from { opacity: 0; transform: translate(-50%, 8px); } }
 @media (prefers-reduced-motion: reduce) { #mission-passed:not([hidden]) { animation: none; } }
+#drag-race-ui { position: fixed; z-index: 3; left: 50%; bottom: max(24px, 6vh); transform: translateX(-50%);
+    width: min(390px, calc(100vw - 32px)); padding: 11px 15px; color: var(--cream); background: #222b20ef;
+    border: 1px solid #a69e777c; border-radius: 9px; box-shadow: 0 8px 26px #1520125c; pointer-events: none; }
+.drag-race-values { display: flex; justify-content: space-between; gap: .75em; margin-bottom: 7px; font-size: 15px; }
+#drag-race-rank { color: #e8dfb8; font-variant-numeric: tabular-nums; }
+#drag-race-revs { overflow: hidden; position: relative; height: 12px; border: 1px solid #a69e777c; border-radius: 4px;
+    background: linear-gradient(90deg, #151b14 70%, #446b3b 70% 88%, #694037 88%); }
+#drag-race-revs.shift-ready { outline: 1px solid #b6e698; outline-offset: 2px; }
+#drag-race-fill { position: absolute; inset: 0; background: #f0d093ad; transform-origin: left center; transform: scaleX(0); }
+#drag-race-shift { min-height: 1.4em; display: block; margin-top: 6px; color: #e4d7ae; font-size: 13px; }
+#drag-race-countdown, #drag-race-result { position: fixed; z-index: 3; left: 50%; top: 17%; transform: translateX(-50%);
+    width: min(85vw, 680px); text-align: center; color: #fff1cd; font: 800 clamp(30px,7vw,72px)/1.08 system-ui,sans-serif;
+    text-shadow: 0 3px 4px #1f281e, 0 1px 14px #1f281e; pointer-events: none; }
+#drag-race-result { font-size: clamp(24px,5vw,53px); }
+#drag-race-subtitle { position: fixed; z-index: 3; left: 50%; bottom: max(32px,8vh); transform: translateX(-50%);
+    width: max-content; max-width: min(90vw, 680px); padding: 8px 14px; text-align: center; background: #202719e8;
+    border-radius: 5px; color: #fff1d2; font-size: clamp(14px,2.1vw,18px); pointer-events: none; }
 .child-dialogue-line {
   position: fixed; z-index: 1; transform: translate(-50%, -100%); pointer-events: none;
   width: max-content; max-width: min(185px, 42vw); border-radius: 7px; padding: 5px 8px;
@@ -355,6 +373,16 @@ kbd { display: inline-block; padding: 2px 6px; border: 1px solid #e5d5938a; bord
   <p id="mission-line" aria-live="polite"><strong id="mission-speaker"></strong> <span></span></p>
 </section>
 <div id="mission-passed" role="status" hidden><strong>Mission Passed</strong><span>Family Respect +++</span></div>
+<section id="drag-race-ui" aria-label="Drag Race" hidden>
+  <div class="drag-race-values"><strong id="drag-race-gear">Gear 1</strong><span id="drag-race-rank"></span></div>
+  <div id="drag-race-revs" role="meter" aria-label="Engine revs" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+    <div id="drag-race-fill"></div>
+  </div>
+  <small id="drag-race-shift">Space to shift in the green</small>
+</section>
+<p id="drag-race-countdown" hidden></p>
+<p id="drag-race-result" role="status" hidden></p>
+<p id="drag-race-subtitle" hidden></p>
 <section id="opening" aria-label="Opening cutscene" hidden>
   <div id="opening-curtain" aria-hidden="true"></div>
   <p id="opening-time" hidden></p>
@@ -874,7 +902,7 @@ function createGameMenu(loadRuntime) {
     return menu;
 }
 
-createGameMenu(location.protocol === "file:" ? null : () => loadPublishedGame("world.4da671fdb8c51654.bin", 13775812, "game.71f989598afc60bc.js"));
+createGameMenu(location.protocol === "file:" ? null : () => loadPublishedGame("world.47cedaacbe112b48.bin", 13926049, "game.4636675b69711a83.js"));
 </script>
 
 </body>
