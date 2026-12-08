@@ -210,6 +210,10 @@ kbd { display: inline-block; padding: 2px 6px; border: 1px solid #e5d5938a; bord
 #drag-race-subtitle { position: fixed; z-index: 3; left: 50%; bottom: max(32px,8vh); transform: translateX(-50%);
     width: max-content; max-width: min(90vw, 680px); padding: 8px 14px; text-align: center; background: #202719e8;
     border-radius: 5px; color: #fff1d2; font-size: clamp(14px,2.1vw,18px); pointer-events: none; }
+#bicycle-controls { position: fixed; z-index: 3; bottom: 24px; left: 50%; transform: translateX(-50%);
+    max-width: 90vw; width: max-content; text-align: center; padding: 8px 13px; border-radius: 6px;
+    background: #222b20ef; color: #f0dfb6; font-size: 13px; pointer-events: none; }
+#pause-respect { margin: 10px 0 0; color: #e6dfc2; font-size: 13px; }
 .child-dialogue-line {
   position: fixed; z-index: 1; transform: translate(-50%, -100%); pointer-events: none;
   width: max-content; max-width: min(185px, 42vw); border-radius: 7px; padding: 5px 8px;
@@ -274,6 +278,7 @@ kbd { display: inline-block; padding: 2px 6px; border: 1px solid #e5d5938a; bord
         <button class="secondary" id="exit-game" type="button">Exit Game</button>
       </div>
       <p class="menu-status" id="pause-status" role="status"></p>
+      <p id="pause-respect"></p>
     </div>
     <section class="controls" id="controls" aria-labelledby="controls-title">
       <h3 id="controls-title">Controls</h3>
@@ -383,6 +388,7 @@ kbd { display: inline-block; padding: 2px 6px; border: 1px solid #e5d5938a; bord
 <p id="drag-race-countdown" hidden></p>
 <p id="drag-race-result" role="status" hidden></p>
 <p id="drag-race-subtitle" hidden></p>
+<p id="bicycle-controls" hidden></p>
 <section id="opening" aria-label="Opening cutscene" hidden>
   <div id="opening-curtain" aria-hidden="true"></div>
   <p id="opening-time" hidden></p>
@@ -599,6 +605,7 @@ function createGameMenu(loadRuntime) {
     const save = document.querySelector("#save-game");
     const pauseLoad = document.querySelector("#pause-load-game");
     const pauseStatus = document.querySelector("#pause-status");
+    const pauseRespect = document.querySelector("#pause-respect");
     const slotsPanel = document.querySelector("#save-slots");
     const slotsTitle = document.querySelector("#save-slots-title");
     const slotsStatus = document.querySelector("#save-slots-status");
@@ -692,6 +699,8 @@ function createGameMenu(loadRuntime) {
         show("pause");
         save.disabled = previous === "intro";
         pauseStatus.textContent = save.disabled ? "You can save after the opening." : "";
+        const {family, friends} = walk.respect();
+        pauseRespect.textContent = `Family respect ${family} · Friends respect ${friends}`;
         resume.focus();
         if (document.pointerLockElement === canvas) document.exitPointerLock();
     }
@@ -902,7 +911,7 @@ function createGameMenu(loadRuntime) {
     return menu;
 }
 
-createGameMenu(location.protocol === "file:" ? null : () => loadPublishedGame("world.47cedaacbe112b48.bin", 13926049, "game.c655864c71a700fa.js"));
+createGameMenu(location.protocol === "file:" ? null : () => loadPublishedGame("world.9e3da43f013529f4.bin", 13965843, "game.0ba9caf3fb30f30a.js"));
 </script>
 
 </body>
