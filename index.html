@@ -57,6 +57,9 @@ button:focus-visible { outline: 2px solid white; outline-offset: 3px; }
 .pause-content .menu-actions { margin-top: 16px; }
 .exit-screen p { margin-bottom: 18px; }
 .exit-screen button { margin: 0; }
+#capture-hint { position: fixed; z-index: 3; left: 50%; top: calc(50% + 18px); transform: translateX(-50%);
+  margin: 0; padding: 5px 9px; border-radius: 4px; background: #151a24db; color: #fff7e1; font-size: 13px;
+  white-space: nowrap; pointer-events: none; }
 #opening { position: fixed; z-index: 3; inset: 0; color: #fff7e1; pointer-events: none; }
 #opening::before, #opening::after { content: ""; position: absolute; left: 0; right: 0; height: clamp(19px, 5vh, 52px); background: #0d1118; }
 #opening::before { top: 0; }
@@ -137,10 +140,10 @@ progress::-moz-progress-bar { background: #a0b875; }
 #opponent-health::-webkit-progress-value { background: #d49675; }
 #opponent-health::-moz-progress-bar { background: #d49675; }
 kbd { display: inline-block; padding: 2px 6px; border: 1px solid #e5d5938a; border-radius: 3px; margin-right: 6px; font: 600 12px system-ui; }
-.crosshair { position: fixed; top: 50%; left: 50%; margin: -2px; width: 4px; height: 4px; border-radius: 100%; background: #ffeac8b0; pointer-events: none; }
-.crosshair.aiming { background: #fff1d2; box-shadow: 0 0 0 1px #262f22a0; }
-.crosshair.aiming::before, .crosshair.aiming::after { content: ""; position: absolute; top: 50%; left: 50%; width: 11px; height: 1px; background: #fff1d2; transform: translate(-50%, -50%); }
-.crosshair.aiming::after { transform: translate(-50%, -50%) rotate(90deg); }
+.crosshair { position: fixed; top: 50%; left: 50%; pointer-events: none; }
+.crosshair::before, .crosshair::after { content: ""; position: absolute; width: 11px; height: 1px;
+  background: #fff1d2; box-shadow: 0 0 0 1px #262f22a0; transform: translate(-50%, -50%); }
+.crosshair::after { transform: translate(-50%, -50%) rotate(90deg); }
 #right-status { grid-column: 3; grid-row: 1; display: grid; justify-items: end; gap: 7px; }
 #right-status #opponent { grid-area: auto; max-width: 100%; }
 #mission-objective { width: min(250px, 100%); min-width: 0; border-left: 3px solid #92d75d; }
@@ -377,6 +380,7 @@ kbd { display: inline-block; padding: 2px 6px; border: 1px solid #e5d5938a; bord
 </div>
 <div class="hint" id="hint" hidden><kbd>E</kbd><span></span></div>
 <div class="crosshair" id="crosshair" hidden></div>
+<p id="capture-hint" hidden>Click to look around</p>
 <div id="village-child-dialogue" aria-live="off"></div>
 <section id="mission-scene" aria-label="Fetch Water cutscene" hidden>
   <p id="mission-line" aria-live="polite"><strong id="mission-speaker"></strong> <span></span></p>
@@ -610,6 +614,7 @@ function createGameMenu(loadRuntime) {
     const pauseLoad = document.querySelector("#pause-load-game");
     const pauseStatus = document.querySelector("#pause-status");
     const pauseRespect = document.querySelector("#pause-respect");
+    const captureHint = document.querySelector("#capture-hint");
     const slotsPanel = document.querySelector("#save-slots");
     const slotsTitle = document.querySelector("#save-slots-title");
     const slotsStatus = document.querySelector("#save-slots-status");
@@ -621,12 +626,13 @@ function createGameMenu(loadRuntime) {
     const dateFormat = new Intl.DateTimeFormat(undefined, {dateStyle: "medium", timeStyle: "short"});
     let mode = "main", pausedFrom = "game", opening, capturePending = null;
     let canvas, walk, createOpening, attemptedAction, reloadOnRetry = false;
-    let missionPlaying = false;
+    let missionPlaying = false, gameplayLock = false;
     let slotAction = null, slotsFrom = "main", overwriteIndex = -1;
     const slotButtons = Array.from(slotsPanel.querySelectorAll(".save-slot"));
 
     function show(next) {
         mode = next;
+        if (next !== "game") gameplayLock = false;
         main.hidden = next !== "main" && next !== "about" && next !== "loading";
         actions.hidden = next !== "main";
         aboutPanel.hidden = next !== "about";
@@ -636,6 +642,7 @@ function createGameMenu(loadRuntime) {
         if (next !== "loading") gameLoading.ready();
         if (canvas) canvas.hidden = !main.hidden || next === "exit" || next === "slots" && slotsFrom === "main";
         walk?.setActive(next === "game");
+        updateCaptureHint();
     }
 
     function slotInfo(slot) {
@@ -715,16 +722,24 @@ function createGameMenu(loadRuntime) {
         if (mode === "pause" && pausedFrom === "game") {
             pauseStatus.textContent = "Mouse capture was blocked. Click Continue to try again.";
         }
+        updateCaptureHint();
+    }
+
+    function updateCaptureHint() {
+        captureHint.hidden = mode !== "game" || missionPlaying || Boolean(capturePending) ||
+            document.pointerLockElement === canvas;
     }
 
     function capture() {
         if (capturePending) return;
         if (document.pointerLockElement === canvas) {
+            gameplayLock = !missionPlaying;
             show("game");
             return;
         }
         const request = {};
         capturePending = request;
+        updateCaptureHint();
         pauseStatus.textContent = "";
         walk.unlockAudio();
         try {
@@ -738,12 +753,8 @@ function createGameMenu(loadRuntime) {
 
     function enterGame() {
         missionPlaying = walk.inCutscene();
-        if (missionPlaying) {
-            show("game");
-            return;
-        }
-        pause("game");
-        capture();
+        show("game");
+        if (!missionPlaying) capture();
     }
 
     function updateCutscene() {
@@ -753,8 +764,10 @@ function createGameMenu(loadRuntime) {
         missionPlaying = playing;
         if (playing) {
             // Release capture so the browser leaves Escape available to the scene.
+            gameplayLock = false;
             if (document.pointerLockElement === canvas) document.exitPointerLock();
-        } else if (document.pointerLockElement !== canvas) enterGame();
+        } else capture();
+        updateCaptureHint();
     }
 
     function newGame(audioContext) {
@@ -806,6 +819,11 @@ function createGameMenu(loadRuntime) {
             if (typeof launchChildhood !== "function") throw new Error("Runtime did not start");
             reloadOnRetry = true;
             ({canvas, walk, createOpening} = await launchChildhood(menu));
+            canvas.addEventListener("click", event => {
+                if (mode !== "game" || missionPlaying || document.pointerLockElement === canvas) return;
+                event.stopImmediatePropagation();
+                capture();
+            },{capture:true});
             reloadOnRetry = false;
         } catch (error) {
             audioContext?.close().catch(() => {});
@@ -868,14 +886,16 @@ function createGameMenu(loadRuntime) {
     document.addEventListener("pointerlockchange", () => {
         const locked = document.pointerLockElement === canvas;
         const requested = capturePending;
-        if (locked) capturePending = null;
-        if (locked && mode === "pause" && pausedFrom === "game" && requested) {
-            show("game");
-        } else if (locked && mode !== "game") {
-            document.exitPointerLock();
-        } else if (!locked && mode === "game" && !missionPlaying) {
-            pause("game");
+        if (locked) {
+            capturePending = null;
+            if (mode === "pause" && pausedFrom === "game" && requested) show("game");
+            if (mode === "game" && !missionPlaying) gameplayLock = true;
+            else document.exitPointerLock();
+        } else if (gameplayLock) {
+            gameplayLock = false;
+            if (mode === "game" && !missionPlaying && !walk.inCutscene()) pause("game");
         }
+        updateCaptureHint();
     });
     document.addEventListener("pointerlockerror", captureFailed);
     document.addEventListener("keydown", event => {
@@ -915,7 +935,7 @@ function createGameMenu(loadRuntime) {
     return menu;
 }
 
-createGameMenu(location.protocol === "file:" ? null : () => loadPublishedGame("world.5d29b892d7bc2edd.bin", 15904525, "game.0b34471d132780ef.js"));
+createGameMenu(location.protocol === "file:" ? null : () => loadPublishedGame("world.66dbfe2e60816d4f.bin", 15932481, "game.305831906cd99aef.js"));
 </script>
 
 </body>
