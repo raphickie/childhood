@@ -221,6 +221,15 @@ kbd { display: inline-block; padding: 2px 6px; border: 1px solid #e5d5938a; bord
     max-width: 90vw; width: max-content; text-align: center; padding: 8px 13px; border-radius: 6px;
     background: #222b20ef; color: #f0dfb6; font-size: 13px; pointer-events: none; }
 #pause-respect { margin: 10px 0 0; color: #e6dfc2; font-size: 13px; }
+#tag-invite { bottom: 16%; max-width: 90vw; white-space: normal; text-align: center; pointer-events: none; }
+#tag-hud { position: fixed; top: max(14px, 3vh); left: 50%; transform: translateX(-50%); z-index: 2;
+  width: min(230px, 53vw); padding: 8px 11px; border: 1px solid #a6a77b80; border-radius: 7px;
+  background: #222b20f2; color: #fff1d2; pointer-events: none; }
+#tag-hud header { display: flex; justify-content: space-between; gap: 5px; font-size: clamp(12px, 2.5vw, 16px); }
+#tag-hud time { color: #ffda8b; font-variant-numeric: tabular-nums; }
+#tag-hud p { margin-top: 3px; font-size: clamp(11px, 2vw, 13px); }
+#tag-hud .tag-rules { color: #d7d2b3; }
+@media (max-width: 580px) { #tag-hud { left: auto; right: 12px; transform: none; } }
 .child-dialogue-line {
   position: fixed; z-index: 1; transform: translate(-50%, -100%); pointer-events: none;
   width: max-content; max-width: min(185px, 42vw); border-radius: 7px; padding: 5px 8px;
@@ -294,6 +303,7 @@ kbd { display: inline-block; padding: 2px 6px; border: 1px solid #e5d5938a; bord
         <li><kbd>Mouse</kbd> Look around</li>
         <li><kbd>Shift</kbd> Run · tap repeatedly to speed up</li>
         <li><kbd>E</kbd> Interact</li>
+        <li><kbd>Q</kbd> Invite a child to play tag / quit tag</li>
         <li><kbd>Space</kbd> Jump</li>
         <li><kbd>F / Left click</kbd> Strike</li>
         <li><kbd>C</kbd> Crawl / stand</li>
@@ -379,6 +389,12 @@ kbd { display: inline-block; padding: 2px 6px; border: 1px solid #e5d5938a; bord
   </div>
 </div>
 <div class="hint" id="hint" hidden><kbd>E</kbd><span></span></div>
+<div class="hint" id="tag-invite" hidden><kbd>Q</kbd><span></span></div>
+<section id="tag-hud" aria-label="Tag" hidden>
+  <header><strong></strong><time></time></header>
+  <p class="tag-score"></p>
+  <p class="tag-rules"></p>
+</section>
 <div class="crosshair" id="crosshair" hidden></div>
 <p id="capture-hint" hidden>Click to look around</p>
 <div id="village-child-dialogue" aria-live="off"></div>
@@ -935,7 +951,7 @@ function createGameMenu(loadRuntime) {
     return menu;
 }
 
-createGameMenu(location.protocol === "file:" ? null : () => loadPublishedGame("world.8d52805da92cbb94.bin", 17218110, "game.329ca0fd67c9ebba.js"));
+createGameMenu(location.protocol === "file:" ? null : () => loadPublishedGame("world.4488bf2d3fdca8de.bin", 17350206, "game.1e32ab68da7f2d5d.js"));
 </script>
 
 </body>
