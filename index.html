@@ -146,12 +146,12 @@ kbd { display: inline-block; padding: 2px 6px; border: 1px solid #e5d5938a; bord
 .crosshair::after { transform: translate(-50%, -50%) rotate(90deg); }
 #right-status { grid-column: 3; grid-row: 1; display: grid; justify-items: end; gap: 7px; }
 #right-status #opponent { grid-area: auto; max-width: 100%; }
-#mission-objective { width: min(250px, 100%); min-width: 0; border-left: 3px solid #92d75d; }
+:is(#mission-objective, #keychain-objective) { width: min(250px, 100%); min-width: 0; border-left: 3px solid #92d75d; }
 .mission-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 3px 8px; margin-bottom: 5px; }
 .mission-header strong { color: #eaf3c5; font-size: clamp(13px, 1.9vw, 15px); }
-#mission-timer { padding: 3px 7px; border: 1px solid #aeb77e62; border-radius: 4px; color: #fff3d4; background: #192217; font-size: clamp(16px, 2.4vw, 21px); font-weight: 750; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
-#mission-objective.urgent #mission-timer { color: #ffe2cc; border-color: #e09870; background: #633b2c; }
-#mission-instruction { display: block; line-height: 1.4; }
+:is(#mission-timer, #keychain-timer) { padding: 3px 7px; border: 1px solid #aeb77e62; border-radius: 4px; color: #fff3d4; background: #192217; font-size: clamp(16px, 2.4vw, 21px); font-weight: 750; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.urgent :is(#mission-timer, #keychain-timer) { color: #ffe2cc; border-color: #e09870; background: #633b2c; }
+:is(#mission-instruction, #keychain-instruction) { display: block; line-height: 1.4; }
 #mission-balance { width: min(296px, 36vw); padding: 10px 12px 12px; }
 .balance-labels { display: flex; gap: 6px; align-items: center; justify-content: space-between; }
 .balance-labels strong { text-align: center; }
@@ -171,10 +171,10 @@ kbd { display: inline-block; padding: 2px 6px; border: 1px solid #e5d5938a; bord
 #mission-fatigue-hint kbd { padding: 0 3px; margin-right: 2px; }
 @media (max-width: 620px) {
   #right-status { width: min(250px, 42vw); justify-self: end; }
-  #mission-objective { padding: 8px 5px; }
+  :is(#mission-objective, #keychain-objective) { padding: 8px 5px; }
   .mission-header { flex-wrap: nowrap; gap: 4px; }
   .mission-header strong { font-size: clamp(11px, 3.6vw, 12px); white-space: nowrap; }
-  #mission-timer { padding: 3px; font-size: 14px; }
+  :is(#mission-timer, #keychain-timer) { padding: 3px; font-size: 14px; }
   #mission-balance { width: min(296px, calc(100vw - 36px)); grid-column: 1 / -1; grid-row: 1; justify-self: center; }
   #combat-hud:has(#mission-balance:not([hidden])) #center-status { display: contents; }
   #combat-hud:has(#mission-balance:not([hidden])) :is(#player-status, #right-status) { grid-row: 2; }
@@ -183,11 +183,11 @@ kbd { display: inline-block; padding: 2px 6px; border: 1px solid #e5d5938a; bord
   #center-status:has(#mission-balance:not([hidden])) #throw-charge { grid-row: 4; }
   #center-status:has(#mission-balance:not([hidden])):has(#stomach-status[hidden]) #throw-charge { grid-row: 3; }
 }
-#mission-scene { position: fixed; z-index: 3; inset: 0; pointer-events: none; }
-#mission-scene::before, #mission-scene::after { position: absolute; inset: 0 0 auto; height: clamp(18px, 5vh, 52px); background: #101515; content: ""; }
-#mission-scene::after { inset: auto 0 0; }
-#mission-line { position: absolute; bottom: clamp(45px, 10vh, 95px); left: 50%; transform: translateX(-50%); width: max-content; max-width: min(90vw, 660px); padding: 8px 14px; background: #101515eb; border-radius: 5px; font-size: clamp(14px, 2.2vw, 20px); text-align: center; }
-#mission-speaker { color: #cae4a5; }
+:is(#mission-scene, #keychain-scene) { position: fixed; z-index: 3; inset: 0; pointer-events: none; }
+:is(#mission-scene, #keychain-scene)::before, :is(#mission-scene, #keychain-scene)::after { position: absolute; inset: 0 0 auto; height: clamp(18px, 5vh, 52px); background: #101515; content: ""; }
+:is(#mission-scene, #keychain-scene)::after { inset: auto 0 0; }
+:is(#mission-line, #keychain-scene p) { position: absolute; bottom: clamp(45px, 10vh, 95px); left: 50%; transform: translateX(-50%); width: max-content; max-width: min(90vw, 660px); padding: 8px 14px; background: #101515eb; border-radius: 5px; font-size: clamp(14px, 2.2vw, 20px); text-align: center; }
+:is(#mission-speaker, #keychain-scene strong) { color: #cae4a5; }
 #mission-passed { position: fixed; z-index: 3; top: 24%; left: 50%; width: min(94vw, 660px);
   transform: translateX(-50%); pointer-events: none; text-align: center; color: #f9d77c;
   text-shadow: 0 2px 1px #352a1a, 0 4px 14px #151b12; font-family: Georgia, serif; }
@@ -376,6 +376,10 @@ kbd { display: inline-block; padding: 2px 6px; border: 1px solid #e5d5938a; bord
       <div class="mission-header"><strong>Fetch Water</strong><time id="mission-timer" role="timer" aria-label="Time remaining" hidden>3:00</time></div>
       <span id="mission-instruction" role="status"></span>
     </div>
+    <div id="keychain-objective" class="status" hidden>
+      <div class="mission-header"><strong>Lost Keychain</strong><time id="keychain-timer" role="timer" aria-label="Time remaining">1:00</time></div>
+      <span id="keychain-instruction" role="status"></span>
+    </div>
     <div id="mission-fatigue" class="status" hidden>
       <strong id="mission-fatigue-label">Fatigue</strong>
       <div id="mission-fatigue-meter" role="meter" aria-labelledby="mission-fatigue-label" aria-valuemin="0"
@@ -401,6 +405,9 @@ kbd { display: inline-block; padding: 2px 6px; border: 1px solid #e5d5938a; bord
 <div id="village-child-dialogue" aria-live="off"></div>
 <section id="mission-scene" aria-label="Fetch Water cutscene" hidden>
   <p id="mission-line" aria-live="polite"><strong id="mission-speaker"></strong> <span></span></p>
+</section>
+<section id="keychain-scene" aria-label="Lost Keychain cutscene" hidden>
+  <p aria-live="polite"><strong></strong> <span></span></p>
 </section>
 <div id="mission-passed" role="status" hidden><strong>Mission Passed</strong><span></span></div>
 <section id="drag-race-ui" aria-label="Drag Race" hidden>
@@ -952,7 +959,7 @@ function createGameMenu(loadRuntime) {
     return menu;
 }
 
-createGameMenu(location.protocol === "file:" ? null : () => loadPublishedGame("world.d98953952314ce3c.bin", 18363113, "game.8bf1d4e54d856a71.js"));
+createGameMenu(location.protocol === "file:" ? null : () => loadPublishedGame("world.d98953952314ce3c.bin", 18363113, "game.d765d124efcc2417.js"));
 </script>
 
 </body>
