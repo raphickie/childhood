@@ -183,11 +183,25 @@ kbd { display: inline-block; padding: 2px 6px; border: 1px solid #e5d5938a; bord
   #center-status:has(#mission-balance:not([hidden])) #throw-charge { grid-row: 4; }
   #center-status:has(#mission-balance:not([hidden])):has(#stomach-status[hidden]) #throw-charge { grid-row: 3; }
 }
-:is(#mission-scene, #keychain-scene) { position: fixed; z-index: 3; inset: 0; pointer-events: none; }
-:is(#mission-scene, #keychain-scene)::before, :is(#mission-scene, #keychain-scene)::after { position: absolute; inset: 0 0 auto; height: clamp(18px, 5vh, 52px); background: #101515; content: ""; }
-:is(#mission-scene, #keychain-scene)::after { inset: auto 0 0; }
-:is(#mission-line, #keychain-scene p) { position: absolute; bottom: clamp(45px, 10vh, 95px); left: 50%; transform: translateX(-50%); width: max-content; max-width: min(90vw, 660px); padding: 8px 14px; background: #101515eb; border-radius: 5px; font-size: clamp(14px, 2.2vw, 20px); text-align: center; }
-:is(#mission-speaker, #keychain-scene strong) { color: #cae4a5; }
+:is(#mission-scene, #keychain-scene, #tower-scene) { position: fixed; z-index: 3; inset: 0; pointer-events: none; }
+:is(#mission-scene, #keychain-scene, #tower-scene)::before, :is(#mission-scene, #keychain-scene, #tower-scene)::after { position: absolute; inset: 0 0 auto; height: clamp(18px, 5vh, 52px); background: #101515; content: ""; }
+:is(#mission-scene, #keychain-scene, #tower-scene)::after { inset: auto 0 0; }
+:is(#mission-line, #keychain-scene p, #tower-scene p) { position: absolute; bottom: clamp(45px, 10vh, 95px); left: 50%; transform: translateX(-50%); width: max-content; max-width: min(90vw, 660px); padding: 8px 14px; background: #101515eb; border-radius: 5px; font-size: clamp(14px, 2.2vw, 20px); text-align: center; }
+:is(#mission-speaker, #keychain-scene strong, #tower-scene strong) { color: #cae4a5; }
+#tower-scene.aside::before, #tower-scene.aside::after { display: none; }
+#tower-scene.aside p { bottom: max(17vh, 105px); }
+#tower-hud { position: fixed; z-index: 2; left: 50%; bottom: max(30px, 7vh); transform: translateX(-50%);
+  width: min(354px, 92vw); padding: 12px 16px; pointer-events: none; font-variant-numeric: tabular-nums; }
+#tower-hud strong { font-size: 15px; }
+#tower-hud small { margin: 0; font-size: 13px; color: #bfe69c; }
+#tower-hud.shaken small { color: #ffb189; }
+#tower-hud p { text-align: center; color: var(--cream); }
+.tower-track { position: relative; height: 13px; border-radius: 4px; background: #875540; margin: 13px 0; }
+.tower-track.waiting { opacity: .46; }
+.tower-track.waiting b { visibility: hidden; }
+.tower-track i { position: absolute; inset-block: 0; background: #a4d662; border-inline: 2px solid #e6ffc4; border-radius: 2px; }
+.tower-track b { position: absolute; top: -5px; height: 23px; width: 4px; transform: translateX(-50%); border-radius: 2px;
+  background: #fff5d5; box-shadow: 0 0 0 1px #192217, 0 1px 5px #18201d; }
 #mission-passed { position: fixed; z-index: 3; top: 24%; left: 50%; width: min(94vw, 660px);
   transform: translateX(-50%); pointer-events: none; text-align: center; color: #f9d77c;
   text-shadow: 0 2px 1px #352a1a, 0 4px 14px #151b12; font-family: Georgia, serif; }
@@ -304,7 +318,7 @@ kbd { display: inline-block; padding: 2px 6px; border: 1px solid #e5d5938a; bord
         <li><kbd>Shift</kbd> Run · tap repeatedly to speed up</li>
         <li><kbd>E</kbd> Interact</li>
         <li><kbd>Q</kbd> Invite a child to play tag / quit tag</li>
-        <li><kbd>Space</kbd> Jump</li>
+        <li><kbd>Space</kbd> Jump / shift weight on ladder</li>
         <li><kbd>F / Left click</kbd> Strike</li>
         <li><kbd>C</kbd> Crawl / stand</li>
         <li><kbd>Right click</kbd> Hold while still to aim</li>
@@ -314,7 +328,7 @@ kbd { display: inline-block; padding: 2px 6px; border: 1px solid #e5d5938a; bord
         <li><kbd>G</kbd> Drop item</li>
         <li><kbd>V</kbd> Eat</li>
         <li><kbd>X</kbd> Take a shit</li>
-        <li><kbd>Esc</kbd> Pause</li>
+        <li><kbd>Esc</kbd> Pause / skip scene</li>
       </ul>
     </section>
   </div>
@@ -408,6 +422,14 @@ kbd { display: inline-block; padding: 2px 6px; border: 1px solid #e5d5938a; bord
 </section>
 <section id="keychain-scene" aria-label="Lost Keychain cutscene" hidden>
   <p aria-live="polite"><strong></strong> <span></span></p>
+</section>
+<section id="tower-scene" aria-label="Water Tower dialogue" hidden>
+  <p aria-live="polite"><strong></strong> <span></span></p>
+</section>
+<section id="tower-hud" class="status" aria-label="Water Tower" hidden>
+  <div class="mission-header"><strong></strong><small></small></div>
+  <div class="tower-track" aria-hidden="true" hidden><i></i><b></b></div>
+  <p></p>
 </section>
 <div id="mission-passed" role="status" hidden><strong>Mission Passed</strong><span></span></div>
 <section id="drag-race-ui" aria-label="Drag Race" hidden>
@@ -959,7 +981,7 @@ function createGameMenu(loadRuntime) {
     return menu;
 }
 
-createGameMenu(location.protocol === "file:" ? null : () => loadPublishedGame("world.ea4c3f4525a0ece9.bin", 18526936, "game.243c26f33fdb3bf1.js"));
+createGameMenu(location.protocol === "file:" ? null : () => loadPublishedGame("world.94e84a3919c5485a.bin", 18544481, "game.ec229abbc33c738c.js"));
 </script>
 
 </body>
