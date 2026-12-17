@@ -43,6 +43,42 @@ button:focus-visible { outline: 2px solid white; outline-offset: 3px; }
 .save-slot-actions button { min-height: 40px; margin: 0; }
 #save-slots-back { background: #39432e; color: var(--cream); border: 1px solid #b7b08b59; }
 #save-slots-back:hover { background: #48543a; }
+.tower-fall-screen { z-index: 5; background: radial-gradient(ellipse at 50% 42%, #17130f, #0b0a09 43%, #070708 80%); }
+.tower-fall-screen.arriving { animation: tower-blackout 220ms ease-out both; }
+.tower-fall-screen.arriving .tower-fall-content { animation: tower-blackout 300ms ease-out 220ms both; }
+@keyframes tower-blackout { from { opacity: 0; } to { opacity: 1; } }
+.tower-fall-content { width: min(100%, 390px); text-align: center; padding: 16px 0; }
+.tower-fall-content .menu-title { color: #f1e7d6; margin-bottom: 8px; }
+.tower-fall-content p { color: #bdb1a1; font-size: 15px; }
+.tower-fall-content .menu-actions { margin: 25px auto 0; max-width: 325px; }
+.tower-fall-content button { background: #d7bc91; color: #221c16; }
+.tower-fall-content button:hover { background: #ead4ae; }
+.tower-fall-content .secondary { background: #221e1a; border-color: #64523e; color: #e7d8c2; }
+.tower-fall-content .secondary:hover { background: #322a23; }
+.tower-candle { position: relative; width: 124px; height: 139px; margin: 0 auto 25px; isolation: isolate; }
+.tower-candle::before { content: ""; position: absolute; width: 208px; height: 208px; left: 50%; top: 31px;
+    transform: translate(-50%, -50%); background: radial-gradient(ellipse, #ffae5234 0%, #fb853016 22%, transparent 65%); }
+.candle-saucer { position: absolute; left: 12px; bottom: 1px; width: 100px; height: 15px; border-radius: 50%;
+    background: radial-gradient(ellipse at 50% 28%, #312119 27%, #855c3a 49%, #b18a57 60%, #422e23 66%, #211915 80%);
+    box-shadow: 0 5px 9px #000b; }
+.candle-wax { position: absolute; bottom: 9px; left: 42px; width: 40px; height: 85px; border-radius: 45% 45% 43% 42% / 6% 6% 4% 4%;
+    background: linear-gradient(180deg, #ffc47391 0%, #f6bd592b 24%, transparent 55%, #30271f6e 100%),
+        linear-gradient(90deg, #6d5943 0%, #b3a087 9%, #d2c3a9 27%, #c1ae92 55%, #a28b70 78%, #665440 100%); }
+.candle-wax::before { content: ""; position: absolute; top: -1px; inset-inline: 0; height: 8px; border-radius: 50%;
+    background: radial-gradient(ellipse at 54% 46%, #815033 2%, #cb8e4d 19%, #ffd698 57%, #eed0a3 71%, #a0805b 90%); }
+.candle-wax::after { content: ""; position: absolute; top: 3px; left: 5px; width: 6px; height: 25px;
+    border-radius: 25% 35% 58% 60%; background: linear-gradient(100deg, #f6d69f, #d2b88e 65%, #a58964);
+    box-shadow: 5px -5px 0 -1px #e6c691, 21px -2px 0 -2px #c5a475; }
+.candle-wick { position: absolute; width: 3px; height: 10px; left: 62px; bottom: 91px;
+    border-radius: 50%; transform: rotate(9deg); background: linear-gradient(#ef7f33, #38251e 75%); }
+.candle-flame { position: absolute; width: 13px; height: 34px; left: 57px; bottom: 97px;
+    border-radius: 78% 24% 54% 48% / 88% 65% 35% 27%; transform-origin: 50% 98%;
+    background: radial-gradient(ellipse at 48% 74%, #fffce7 9%, #fff3ae 38%, #ffbd51 65%, #ef882e 85%);
+    box-shadow: 0 0 7px #ffbd6390, 0 0 19px #ed8e363e; animation: candle-breathe 2.4s ease-in-out infinite alternate; }
+@keyframes candle-breathe { 0%, 62% { transform: rotate(-4deg) scaleY(.95); } 36%, 100% { transform: rotate(4deg) scaleY(1.04); } }
+@media (prefers-reduced-motion: reduce) {
+    .tower-fall-screen.arriving, .tower-fall-screen.arriving .tower-fall-content, .candle-flame { animation: none; }
+}
 .about-panel { margin-top: 20px; }
 .about-panel h2 { margin: 0 0 8px; font-size: 16px; font-weight: 650; }
 .sound-credits { margin-top: 12px; color: #e6dfc2; font-size: 13px; }
@@ -331,6 +367,17 @@ kbd { display: inline-block; padding: 2px 6px; border: 1px solid #e5d5938a; bord
         <li><kbd>Esc</kbd> Pause / skip scene</li>
       </ul>
     </section>
+  </div>
+</section>
+<section class="menu-screen tower-fall-screen" id="tower-fall" aria-labelledby="tower-fall-title" aria-describedby="tower-fall-note" role="dialog" aria-modal="true" hidden>
+  <div class="tower-fall-content">
+    <div class="tower-candle" aria-hidden="true"><i class="candle-saucer"></i><i class="candle-wax"></i><i class="candle-wick"></i><i class="candle-flame"></i></div>
+    <h2 class="menu-title" id="tower-fall-title">Careful, Kostya.</h2>
+    <p id="tower-fall-note">Next time, take the ladder down.</p>
+    <div class="menu-actions">
+      <button id="tower-fall-load" type="button">Load Game</button>
+      <button class="secondary" id="tower-fall-new" type="button">Start New Game</button>
+    </div>
   </div>
 </section>
 <section class="menu-screen" id="save-slots" aria-labelledby="save-slots-title" role="dialog" aria-modal="true" hidden>
@@ -661,6 +708,9 @@ function createGameMenu(loadRuntime) {
     const pauseStatus = document.querySelector("#pause-status");
     const pauseRespect = document.querySelector("#pause-respect");
     const captureHint = document.querySelector("#capture-hint");
+    const fallPanel = document.querySelector("#tower-fall");
+    const fallLoad = document.querySelector("#tower-fall-load");
+    const fallNew = document.querySelector("#tower-fall-new");
     const slotsPanel = document.querySelector("#save-slots");
     const slotsTitle = document.querySelector("#save-slots-title");
     const slotsStatus = document.querySelector("#save-slots-status");
@@ -683,10 +733,12 @@ function createGameMenu(loadRuntime) {
         actions.hidden = next !== "main";
         aboutPanel.hidden = next !== "about";
         pausePanel.hidden = next !== "pause";
+        fallPanel.hidden = next !== "tower-fall";
+        if (fallPanel.hidden) fallPanel.classList.remove("arriving");
         slotsPanel.hidden = next !== "slots";
         exitPanel.hidden = next !== "exit";
         if (next !== "loading") gameLoading.ready();
-        if (canvas) canvas.hidden = !main.hidden || next === "exit" || next === "slots" && slotsFrom === "main";
+        if (canvas) canvas.hidden = !main.hidden || next === "exit" || next === "slots" && slotsFrom !== "pause";
         walk?.setActive(next === "game");
         updateCaptureHint();
     }
@@ -712,7 +764,7 @@ function createGameMenu(loadRuntime) {
         slotAction = action;
         slotsTitle.textContent = action === "save" ? "Save Game" : "Load Game";
         slotsPanel.classList.toggle("pause-screen", mode === "pause");
-        slotsPanel.classList.toggle("slot-menu-background", mode === "main");
+        slotsPanel.classList.toggle("slot-menu-background", mode !== "pause");
         show("slots");
         refreshSlots();
         (slotButtons.find(button => !button.disabled) ?? slotsBack).focus();
@@ -722,7 +774,8 @@ function createGameMenu(loadRuntime) {
         const action = slotAction;
         slotAction = null;
         show(slotsFrom);
-        (slotsFrom === "main" ? load : action === "save" ? save : pauseLoad).focus();
+        const opener = slotsFrom === "main" ? load : slotsFrom === "tower-fall" ? fallLoad : action === "save" ? save : pauseLoad;
+        opener.focus();
     }
 
     function backFromSlots() {
@@ -801,6 +854,15 @@ function createGameMenu(loadRuntime) {
         missionPlaying = walk.inCutscene();
         show("game");
         if (!missionPlaying) capture();
+    }
+
+    function towerFall() {
+        capturePending = null;
+        missionPlaying = false;
+        fallPanel.classList.add("arriving");
+        show("tower-fall");
+        if (document.pointerLockElement === canvas) document.exitPointerLock();
+        (saveSlots.some(slot => slotInfo(slot).ok) ? fallLoad : fallNew).focus();
     }
 
     function updateCutscene() {
@@ -882,6 +944,8 @@ function createGameMenu(loadRuntime) {
     play.addEventListener("click", () => launch(newGame));
     load.addEventListener("click", () => openSlots("load"));
     pauseLoad.addEventListener("click", () => openSlots("load"));
+    fallLoad.addEventListener("click", () => openSlots("load"));
+    fallNew.addEventListener("click", () => launch(newGame));
     save.addEventListener("click", () => openSlots("save"));
     slotsBack.addEventListener("click", backFromSlots);
     slotsOverwrite.addEventListener("click", () => saveToSlot(overwriteIndex));
@@ -958,6 +1022,8 @@ function createGameMenu(loadRuntime) {
         } else if (mode === "slots") {
             event.preventDefault();
             backFromSlots();
+        } else if (mode === "tower-fall") {
+            event.preventDefault();
         }
     });
     document.addEventListener("visibilitychange", () => {
@@ -970,7 +1036,7 @@ function createGameMenu(loadRuntime) {
     const menu = {
         get mode() { return mode; },
         get opening() { return mode === "intro" || mode === "pause" && pausedFrom === "intro" ? opening : null; },
-        updateCutscene,
+        updateCutscene, towerFall,
     };
     if (inspect) {
         document.querySelector("#title").textContent = "Character Preview";
@@ -981,7 +1047,7 @@ function createGameMenu(loadRuntime) {
     return menu;
 }
 
-createGameMenu(location.protocol === "file:" ? null : () => loadPublishedGame("world.cfc854f21dcf8caf.bin", 18847250, "game.f614e73466d73730.js"));
+createGameMenu(location.protocol === "file:" ? null : () => loadPublishedGame("world.cfc854f21dcf8caf.bin", 18847250, "game.9f1ce6d63b144645.js"));
 </script>
 
 </body>
