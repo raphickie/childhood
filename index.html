@@ -33,6 +33,10 @@ button:focus-visible { outline: 2px solid white; outline-offset: 3px; }
 .menu-actions button:disabled { background: #2e3829; border-color: #a49e792f; color: #d5ccab8c; cursor: default; }
 .menu-status { margin-top: 12px; color: #efcf97; font-size: 13px; }
 .menu-status:empty { margin: 0; }
+#frame-error { margin-top: 8px; font-size: 13px; }
+#frame-error summary { cursor: pointer; }
+#frame-error pre { max-height: 7em; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
+#frame-error button { margin: 0; font-size: 13px; }
 .save-slot-list { display: grid; gap: 8px; }
 .save-slot { display: grid; gap: 3px; width: 100%; margin: 0; padding: 11px 14px; text-align: left;
     background: #39432e; color: var(--cream); border: 1px solid #b7b08b59; }
@@ -251,12 +255,16 @@ kbd { display: inline-block; padding: 2px 6px; border: 1px solid #e5d5938a; bord
 #bonfire-hud { top: 18px; right: 18px; width: min(292px,46vw); padding: 10px 13px; }
 #bonfire-hud header, #bonfire-rhythm header { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 #bonfire-hud strong { color: #f9cc8e; }
+#bonfire-hud:not([hidden]):has(.fire-controls:not([hidden])) ~ #capture-hint { display: none; }
 .bonfire-bearing { color: #eed8ae; font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .bonfire-bearing b { display: inline-block; margin-right: 4px; color: #b7dd8b; }
 .bonfire-objective, .bonfire-scores, #bonfire-rhythm p { margin: 4px 0 0; font-size: clamp(12px,1.8vw,14px); line-height: 1.4; }
 .bonfire-scores { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 5px;
   border-top: 1px solid #ba9b6344; padding-top: 7px; color: #e6d9c8; font-variant-numeric: tabular-nums; }
 .bonfire-scores b { display: block; color: #ffd394; }
+.fire-controls { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px 8px; margin-top:8px;
+    padding-top:7px; border-top:1px solid #ba9b6344; font-size:12px; }
+.fire-fuel { display:block; margin-top:5px; font-size:13px; color:#f2d6a7; }
 #bonfire-rhythm { bottom: max(20px,5vh); left: 50%; transform: translateX(-50%); width: min(410px,90vw); padding: 12px 16px; }
 #bonfire-rhythm strong { font-variant-numeric: tabular-nums; }
 .bonfire-track { position: relative; margin: 9px 0; height: 12px; border-radius: 3px; border: 1px solid #d5c9a64a;
@@ -364,6 +372,7 @@ kbd { display: inline-block; padding: 2px 6px; border: 1px solid #e5d5938a; bord
         <button class="secondary" id="exit-game" type="button">Exit Game</button>
       </div>
       <p class="menu-status" id="pause-status" role="status"></p>
+      <details id="frame-error" hidden><summary>Error details</summary><pre></pre><button type="button">Copy error</button></details>
       <p id="pause-respect"></p>
     </div>
     <section class="controls" id="controls" aria-labelledby="controls-title">
@@ -404,9 +413,7 @@ kbd { display: inline-block; padding: 2px 6px; border: 1px solid #e5d5938a; bord
   <div class="menu-card">
     <h2 class="menu-title" id="save-slots-title">Load Game</h2>
     <div class="save-slot-list">
-      <button class="save-slot" type="button"><strong>Slot 1</strong><small>Empty</small></button>
-      <button class="save-slot" type="button"><strong>Slot 2</strong><small>Empty</small></button>
-      <button class="save-slot" type="button"><strong>Slot 3</strong><small>Empty</small></button>
+      <template><button class="save-slot" type="button"><strong></strong><small>Empty</small></button></template>
     </div>
     <p class="menu-status" id="save-slots-status" role="status"></p>
     <div class="save-slot-actions">
@@ -478,6 +485,11 @@ kbd { display: inline-block; padding: 2px 6px; border: 1px solid #e5d5938a; bord
 <section id="bonfire-hud" aria-label="Bonfire mission" hidden>
   <header><strong>Bonfire</strong><span class="bonfire-bearing" hidden><b aria-hidden="true">↑</b><span></span></span></header>
   <p class="bonfire-objective" role="status"></p><p class="bonfire-scores" hidden></p>
+  <span class="fire-fuel" hidden></span>
+  <div class="fire-controls" hidden>
+    <span><kbd>R</kbd> Strike match</span><span><kbd>Hold E</kbd> Lower match</span>
+    <span><kbd>A / D</kbd> Select fuel</span><span><kbd>Q</kbd> Get more wood</span>
+  </div>
 </section>
 <section id="bonfire-rhythm" aria-label="Bottle contest" hidden>
   <header><strong></strong></header><div class="bonfire-track"></div><p></p>
@@ -685,7 +697,7 @@ async function loadLocalGame() {
 <script>
 "use strict";
 
-const saveSlots = ["childhood.save", "childhood.save.2", "childhood.save.3"];
+const saveSlots = ["childhood.save", "childhood.save.2", "childhood.save.3", "childhood.save.4", "childhood.save.5"];
 const saveVersion = 1;
 
 function readSavedGame(slot, acceptsState = state => state !== null && typeof state === "object") {
@@ -734,6 +746,9 @@ function createGameMenu(loadRuntime) {
     const save = document.querySelector("#save-game");
     const pauseLoad = document.querySelector("#pause-load-game");
     const pauseStatus = document.querySelector("#pause-status");
+    const frameError = document.querySelector("#frame-error");
+    const errorReport = frameError.querySelector("pre");
+    const copyError = frameError.querySelector("button");
     const pauseRespect = document.querySelector("#pause-respect");
     const captureHint = document.querySelector("#capture-hint");
     const fallPanel = document.querySelector("#tower-fall");
@@ -753,7 +768,13 @@ function createGameMenu(loadRuntime) {
     let missionPlaying = false, gameplayLock = false;
     let graphicsLost = false, frameInterrupted = false;
     let slotAction = null, slotsFrom = "main", overwriteIndex = -1;
-    const slotButtons = Array.from(slotsPanel.querySelectorAll(".save-slot"));
+    const slotList = slotsPanel.querySelector(".save-slot-list");
+    const slotButtons = saveSlots.map((_, index) => {
+        const button = slotList.querySelector("template").content.firstElementChild.cloneNode(true);
+        button.firstElementChild.textContent = `Slot ${index + 1}`;
+        slotList.append(button);
+        return button;
+    });
 
     function show(next) {
         mode = next;
@@ -837,6 +858,7 @@ function createGameMenu(loadRuntime) {
         capturePending = null;
         if (previous === "intro") opening.setPaused(true);
         show("pause");
+        frameError.hidden = !frameInterrupted;
         save.disabled = previous !== "game";
         pauseStatus.textContent = notice || (previous === "intro" ? "You can save after the opening." : "");
         const {family, friends} = walk.respect();
@@ -853,13 +875,31 @@ function createGameMenu(loadRuntime) {
         else if (mode === "pause" || mode === "slots" && slotsFrom === "pause") pauseStatus.textContent = notice;
     }
 
-    function frameFailed() {
+    function frameFailed(error) {
         frameInterrupted = true;
+        errorReport.textContent = String(error?.stack || error).slice(0,6000);
+        frameError.hidden = false;
+        frameError.open = false;
+        copyError.textContent = "Copy error";
         const notice = "The game paused after a frame error. Continue to retry or load a saved game.";
         if (mode === "game" || mode === "intro") pause(mode, notice);
         else if (mode === "falling") towerFall();
         else if (mode === "pause") pauseStatus.textContent = notice;
     }
+
+    copyError.addEventListener("click", async () => {
+        try {
+            await navigator.clipboard.writeText(errorReport.textContent);
+            copyError.textContent = "Copied";
+        } catch {
+            const range = document.createRange();
+            range.selectNodeContents(errorReport);
+            const selection = window.getSelection();
+            selection.removeAllRanges();
+            selection.addRange(range);
+            copyError.textContent = "Press Ctrl+C or ⌘C";
+        }
+    });
 
     function reloadForRecovery(action) {
         // Recreate the runtime and carry only the menu choice. The save stays in its slot.
@@ -906,7 +946,8 @@ function createGameMenu(loadRuntime) {
     function enterGame() {
         missionPlaying = walk.inCutscene();
         show("game");
-        if (!missionPlaying) capture();
+        if (missionPlaying) walk.unlockAudio();
+        else capture();
     }
 
     function towerFall() {
@@ -1120,7 +1161,7 @@ function createGameMenu(loadRuntime) {
     return menu;
 }
 
-createGameMenu(location.protocol === "file:" ? null : () => loadPublishedGame("world.fcabeb281d301273.bin", 19245225, "game.c15ed5b6414fe03c.js"));
+createGameMenu(location.protocol === "file:" ? null : () => loadPublishedGame("world.f2742799e3b5dc85.bin", 19397222, "game.af076c0086a780fc.js"));
 </script>
 
 </body>
