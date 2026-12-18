@@ -264,6 +264,10 @@ kbd { display: inline-block; padding: 2px 6px; border: 1px solid #e5d5938a; bord
 .bonfire-scores b { display: block; color: #ffd394; }
 .fire-controls { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px 8px; margin-top:8px;
     padding-top:7px; border-top:1px solid #ba9b6344; font-size:12px; }
+.fire-controls button { pointer-events:auto; cursor:pointer; margin:0; padding:5px; background:#282421; color:#f1ddbf;
+    border:1px solid #90785b; border-radius:4px; font:inherit; }
+.fire-controls button[aria-pressed="true"] { background:#60492c; color:#fff; border-color:#ffc984; }
+.fire-controls .fire-leave { grid-column:1 / -1; }
 .fire-fuel { display:block; margin-top:5px; font-size:13px; color:#f2d6a7; }
 #bonfire-bottle { bottom: max(20px,5vh); left: 50%; transform: translateX(-50%); width: min(410px,90vw); padding: 12px 16px; }
 #bonfire-bottle strong { font-variant-numeric: tabular-nums; }
@@ -490,8 +494,9 @@ kbd { display: inline-block; padding: 2px 6px; border: 1px solid #e5d5938a; bord
   <p class="bonfire-objective" role="status"></p><p class="bonfire-scores" hidden></p>
   <span class="fire-fuel" hidden></span>
   <div class="fire-controls" hidden>
-    <span>Drag across the matchbox to strike.</span><span>Point at the bark to lower the match.</span>
-    <span><kbd>Q</kbd> Get more wood</span>
+    <button type="button" data-tool="hand" aria-pressed="true"><kbd>1</kbd> Free hand</button>
+    <button type="button" data-tool="match" aria-pressed="false"><kbd>2</kbd> Match</button>
+    <button type="button" class="fire-leave"><kbd>Q</kbd> Get more wood</button>
   </div>
 </section>
 <section id="bonfire-bottle" aria-label="Bottle contest" hidden>
@@ -1167,7 +1172,7 @@ function createGameMenu(loadRuntime) {
     return menu;
 }
 
-createGameMenu(location.protocol === "file:" ? null : () => loadPublishedGame("world.442947a407a2724d.bin", 19420096, "game.81d20ab03d27df42.js"));
+createGameMenu(location.protocol === "file:" ? null : () => loadPublishedGame("world.442947a407a2724d.bin", 19420096, "game.5ec41a59b5d4669f.js"));
 </script>
 
 </body>
