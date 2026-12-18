@@ -751,6 +751,7 @@ function createGameMenu(loadRuntime) {
     let mode = "main", pausedFrom = "game", opening, capturePending = null;
     let canvas, walk, createOpening, attemptedAction, reloadOnRetry = false;
     let missionPlaying = false, gameplayLock = false;
+    let graphicsLost = false, frameInterrupted = false;
     let slotAction = null, slotsFrom = "main", overwriteIndex = -1;
     const slotButtons = Array.from(slotsPanel.querySelectorAll(".save-slot"));
 
@@ -831,16 +832,40 @@ function createGameMenu(loadRuntime) {
         play.focus();
     }
 
-    function pause(previous) {
+    function pause(previous, notice = "") {
         pausedFrom = previous;
+        capturePending = null;
         if (previous === "intro") opening.setPaused(true);
         show("pause");
-        save.disabled = previous === "intro";
-        pauseStatus.textContent = save.disabled ? "You can save after the opening." : "";
+        save.disabled = previous !== "game";
+        pauseStatus.textContent = notice || (previous === "intro" ? "You can save after the opening." : "");
         const {family, friends} = walk.respect();
         pauseRespect.textContent = `Family respect ${family} · Friends respect ${friends}`;
-        resume.focus();
+        (resume.disabled ? pauseLoad : resume).focus();
         if (document.pointerLockElement === canvas) document.exitPointerLock();
+    }
+
+    function setGraphicsLost(lost) {
+        graphicsLost = resume.disabled = lost;
+        const notice = lost ? "Graphics interrupted. Waiting for the browser to restore the scene…"
+            : "Graphics restored. You can continue.";
+        if (lost && ["game", "intro", "falling"].includes(mode)) pause(mode, notice);
+        else if (mode === "pause" || mode === "slots" && slotsFrom === "pause") pauseStatus.textContent = notice;
+    }
+
+    function frameFailed() {
+        frameInterrupted = true;
+        const notice = "The game paused after a frame error. Continue to retry or load a saved game.";
+        if (mode === "game" || mode === "intro") pause(mode, notice);
+        else if (mode === "falling") towerFall();
+        else if (mode === "pause") pauseStatus.textContent = notice;
+    }
+
+    function reloadForRecovery(action) {
+        // Recreate the runtime and carry only the menu choice. The save stays in its slot.
+        const url = new URL(location.href);
+        url.searchParams.set("graphicsRecovery", action);
+        location.replace(url.href);
     }
 
     function captureFailed() {
@@ -907,6 +932,10 @@ function createGameMenu(loadRuntime) {
     }
 
     function newGame(audioContext) {
+        if (graphicsLost || frameInterrupted) {
+            audioContext?.close().catch(() => {});
+            return reloadForRecovery("new");
+        }
         walk.resetGame();
         if (createOpening) {
             opening ??= createOpening();
@@ -920,6 +949,7 @@ function createGameMenu(loadRuntime) {
     }
 
     function loadGame(slot) {
+        if (graphicsLost || frameInterrupted) return reloadForRecovery(slot);
         const result = walk.loadGame(slot, () => opening?.stop());
         if (result.ok) {
             slotAction = null;
@@ -1004,9 +1034,12 @@ function createGameMenu(loadRuntime) {
         about.focus();
     });
     resume.addEventListener("click", () => {
+        frameInterrupted = false;
         if (pausedFrom === "intro") {
             show("intro");
             opening.setPaused(false);
+        } else if (pausedFrom === "falling") {
+            show("falling");
         } else if (walk.inCutscene()) {
             enterGame();
         } else {
@@ -1064,7 +1097,8 @@ function createGameMenu(loadRuntime) {
     const menu = {
         get mode() { return mode; },
         get opening() { return mode === "intro" || mode === "pause" && pausedFrom === "intro" ? opening : null; },
-        updateCutscene, beginTowerFall: () => show("falling"), towerFall,
+        get graphicsLost() { return graphicsLost; },
+        setGraphicsLost, frameFailed, updateCutscene, beginTowerFall: () => show("falling"), towerFall,
     };
     if (inspect) {
         document.querySelector("#title").textContent = "Character Preview";
@@ -1072,10 +1106,21 @@ function createGameMenu(loadRuntime) {
     }
     play.disabled = false;
     mainMenu();
+    const url = new URL(location.href);
+    const recovery = url.searchParams.get("graphicsRecovery");
+    if (recovery !== null) {
+        url.searchParams.delete("graphicsRecovery");
+        history.replaceState(history.state, "", url.href);
+        if (recovery === "new") launch(newGame);
+        else if (saveSlots.includes(recovery) && slotInfo(recovery).ok) {
+            openSlots("load");
+            launch(() => loadGame(recovery));
+        }
+    }
     return menu;
 }
 
-createGameMenu(location.protocol === "file:" ? null : () => loadPublishedGame("world.e32b764e35a247f4.bin", 19245277, "game.64f4784d8835d888.js"));
+createGameMenu(location.protocol === "file:" ? null : () => loadPublishedGame("world.fcabeb281d301273.bin", 19245225, "game.c15ed5b6414fe03c.js"));
 </script>
 
 </body>
