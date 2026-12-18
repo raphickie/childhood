@@ -253,8 +253,12 @@ kbd { display: inline-block; padding: 2px 6px; border: 1px solid #e5d5938a; bord
 #bonfire-hud, #bonfire-bottle { background: linear-gradient(120deg,#30251ef5,#1e2723f2);
   border: 1px solid #a68d6480; border-top: 2px solid #ecae64; border-radius: 6px; box-shadow: 0 3px 14px #1116; }
 #bonfire-hud { top: 18px; right: 18px; width: min(292px,46vw); padding: 10px 13px; }
-#bonfire-hud.dousing { top:auto; right:auto; bottom:12px; left:12px; width:min(394px,calc(100vw - 52px)); }
+#bonfire-hud.dousing { top:auto; right:auto; bottom:12px; left:12px; width:min(278px,calc(100vw - 52px)); }
 #bonfire-hud.dousing:not([hidden]) ~ #bonfire-line { bottom:max(106px,17vh); }
+@media (min-aspect-ratio: 8/5), (max-aspect-ratio: 5/8) {
+  body:has(#bonfire-hud.hearth-insert)::before { content:""; position:fixed; z-index:1; pointer-events:none;
+    inset:0; margin:auto; width:min(100vw,160vh); height:min(100vh,160vw); box-shadow:0 0 0 100vmax #161311; }
+}
 #bonfire-hud header, #bonfire-bottle header { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 #bonfire-hud strong { color: #f9cc8e; }
 #bonfire-hud:not([hidden]):has(.fire-controls:not([hidden])) ~ #capture-hint { display: none; }
@@ -1174,7 +1178,7 @@ function createGameMenu(loadRuntime) {
     return menu;
 }
 
-createGameMenu(location.protocol === "file:" ? null : () => loadPublishedGame("world.96f44674b836c5be.bin", 20269652, "game.d944bf264ebc3425.js"));
+createGameMenu(location.protocol === "file:" ? null : () => loadPublishedGame("world.97392cf86d44a632.bin", 20256839, "game.bd2df6634c53ac9d.js"));
 </script>
 
 </body>
