@@ -44,8 +44,7 @@ button:focus-visible { outline: 2px solid white; outline-offset: 3px; }
 #save-slots-back { background: #39432e; color: var(--cream); border: 1px solid #b7b08b59; }
 #save-slots-back:hover { background: #48543a; }
 .tower-fall-screen { z-index: 5; background: radial-gradient(ellipse at 50% 42%, #17130f, #0b0a09 43%, #070708 80%); }
-.tower-fall-screen.arriving { animation: tower-blackout 220ms ease-out both; }
-.tower-fall-screen.arriving .tower-fall-content { animation: tower-blackout 300ms ease-out 220ms both; }
+.tower-fall-screen.arriving { animation: tower-blackout 160ms ease-out both; }
 @keyframes tower-blackout { from { opacity: 0; } to { opacity: 1; } }
 .tower-fall-content { width: min(100%, 390px); text-align: center; padding: 16px 0; }
 .tower-fall-content .menu-title { color: #f1e7d6; margin-bottom: 8px; }
@@ -77,7 +76,7 @@ button:focus-visible { outline: 2px solid white; outline-offset: 3px; }
     box-shadow: 0 0 7px #ffbd6390, 0 0 19px #ed8e363e; animation: candle-breathe 2.4s ease-in-out infinite alternate; }
 @keyframes candle-breathe { 0%, 62% { transform: rotate(-4deg) scaleY(.95); } 36%, 100% { transform: rotate(4deg) scaleY(1.04); } }
 @media (prefers-reduced-motion: reduce) {
-    .tower-fall-screen.arriving, .tower-fall-screen.arriving .tower-fall-content, .candle-flame { animation: none; }
+    .tower-fall-screen.arriving, .candle-flame { animation: none; }
 }
 .about-panel { margin-top: 20px; }
 .about-panel h2 { margin: 0 0 8px; font-size: 16px; font-weight: 650; }
@@ -768,7 +767,7 @@ function createGameMenu(loadRuntime) {
         exitPanel.hidden = next !== "exit";
         if (next !== "loading") gameLoading.ready();
         if (canvas) canvas.hidden = !main.hidden || next === "exit" || next === "slots" && slotsFrom !== "pause";
-        walk?.setActive(next === "game");
+        walk?.setActive(next === "game", next === "game" || next === "falling");
         updateCaptureHint();
     }
 
@@ -1065,7 +1064,7 @@ function createGameMenu(loadRuntime) {
     const menu = {
         get mode() { return mode; },
         get opening() { return mode === "intro" || mode === "pause" && pausedFrom === "intro" ? opening : null; },
-        updateCutscene, towerFall,
+        updateCutscene, beginTowerFall: () => show("falling"), towerFall,
     };
     if (inspect) {
         document.querySelector("#title").textContent = "Character Preview";
@@ -1076,7 +1075,7 @@ function createGameMenu(loadRuntime) {
     return menu;
 }
 
-createGameMenu(location.protocol === "file:" ? null : () => loadPublishedGame("world.bc25cb4d4b5567de.bin", 19198767, "game.7a1203e721042e0c.js"));
+createGameMenu(location.protocol === "file:" ? null : () => loadPublishedGame("world.46129690668b2f6e.bin", 19243032, "game.a971bd35a2bcb3e6.js"));
 </script>
 
 </body>
