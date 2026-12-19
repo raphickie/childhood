@@ -1,0 +1,28 @@
+<svg viewBox="0 0 330 332" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <style>
+    .dash{transform-origin:center;animation:dash 4.5s ease infinite}
+    @keyframes dash{0%,80%,100%{transform:translateY(0)}87%{transform:translateY(-9px) rotate(5deg)}94%{transform:translateY(1px) rotate(-2deg)}}
+    @media(prefers-reduced-motion:reduce){.dash{animation:none}}
+  </style>
+  <defs>
+    <path id="star" d="M0-15Q2-2 12 0Q2 2 0 15Q-2 2-12 0Q-2-2 0-15Z"/>
+    <path id="bolt" d="M153 35 255 35Q263 35 257 44L194 126H267Q279 126 270 137L102 304Q94 312 97 299L138 188H61Q51 188 57 179L141 42Q145 35 153 35Z"/>
+  </defs>
+  <g stroke="#2a203e" stroke-linejoin="round" stroke-linecap="round" stroke-width="5.6">
+    <path d="M32 136h36m-60 20h40m13 64h45m-26 19h23m117-24h42m-54 15h13" stroke="#da668a" stroke-width="6"/>
+    <g class="dash">
+      <use href="#bolt" fill="#f28a2e" transform="translate(12 9)"/>
+      <use href="#bolt" fill="#ffce36"/>
+      <path d="M119 104 154 48H213M81 168l9-15" stroke="#fff9b0" stroke-width="7"/>
+      <path d="M101 127Q101 95 141 103L165 105Q188 101 218 103L200 127Q186 142 171 119L161 117Q151 147 132 140 119 137 117 123" fill="#292241"/>
+      <path d="M135 111l-9 13m22-12-10 15m55-16-9 12" stroke="#a1d9fa" stroke-width="4.4"/>
+      <path d="M146 153Q175 159 190 139Q190 168 165 169Q151 168 146 153Z" fill="#fff9e7" stroke-width="4"/>
+      <path d="M108 152h13m79-12h11" stroke="#fc855a" stroke-width="7"/>
+    </g>
+    <g stroke-width="3.6" fill="#ffa8ba">
+      <use href="#star" transform="translate(55 76) scale(1.4)"/>
+      <use href="#star" transform="translate(221 273) scale(1.4)"/>
+      <use href="#star" transform="translate(284 93)"/>
+    </g>
+  </g>
+</svg>

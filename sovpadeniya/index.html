@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#171639">
+  <meta name="description" content="Три игры в ассоциации для компании. Выберите тему, запустите таймер и сравните ответы.">
+  <title>Совпадения · Игра в ассоциации</title>
+  <link rel="icon" type="image/svg+xml" href="./mark.svg">
+  <link rel="preload" href="./nunito.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./game.css">
+  <script src="./cards.js" defer></script>
+  <script src="./sky.js" defer></script>
+  <script src="./game.js" defer></script>
+</head>
+<body data-mode="owls" data-state="ready">
+  <canvas id="landscape" aria-hidden="true"></canvas>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v14"/></symbol>
+    <symbol id="loud" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zm13-1a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
+    <symbol id="quiet" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zm13 1 5 5m0-5-5 5"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+    <symbol id="shrink" viewBox="0 0 24 24"><path d="M4 9h5V4m6 0v5h5m0 6h-5v5M9 20v-5H4"/></symbol>
+    <symbol id="shuffle" viewBox="0 0 24 24"><path d="M3 6h2c6 0 8 12 14 12h2m-3-3 3 3-3 3M3 18h2c2 0 3-1 4.5-3m5-6c1.5-2 2.5-3 4.5-3h2m-3-3 3 3-3 3"/></symbol>
+    <symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M5 4.95C5 2.5 7.1 1.4 9.1 2.6l12 7c1.9 1.1 1.9 3.7 0 4.8l-12 7c-2 1.2-4.1.1-4.1-2.35Z"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><rect x="4" y="3" width="6" height="18" rx="2"/><rect x="14" y="3" width="6" height="18" rx="2"/></g></symbol>
+    <symbol id="again" viewBox="0 0 24 24"><path d="M3 4v6h6M3.3 10A9 9 0 1 1 5 18"/></symbol>
+    <symbol id="flag" viewBox="0 0 24 24"><path d="M5 21V4c6-4 9 4 16 0v11c-7 4-10-4-16 0"/></symbol>
+    <symbol id="owl" viewBox="0 0 38 38">
+      <g stroke="#251f40" stroke-linejoin="round" stroke-width="2.2">
+        <path d="M5 15 3 4l10 4q6-2 12 0l10-4-2 11Q43 33 19 34-4 33 5 15Z" fill="#9d79ef"/>
+        <g fill="#fffcf3"><circle cx="12" cy="20" r="7.5"/><circle cx="26" cy="20" r="7.5"/></g>
+        <path d="m15.5 25 3.5 4.8 3.5-4.8-3.5-2Z" fill="#ffbb34" stroke-width="1.5"/>
+      </g>
+      <g fill="#251f40"><ellipse cx="13.4" cy="20" rx="3.1" ry="3.8"/><ellipse cx="26" cy="20" rx="3.1" ry="3.8"/></g>
+      <path d="M14 18.5h.2M27 18.5h.2" stroke="white" stroke-width="2"/>
+    </symbol>
+    <symbol id="lark" viewBox="0 0 38 38">
+      <path d="M8 16Q8 11 14 9L10 3Q18 2 21 9 33 10 31 24 29 36 12 33L2 34 7 28Q2 27 2 22L8 23Z" stroke="#281f37" stroke-width="2" fill="#ffbf3d"/>
+      <path d="M16 31C14 21 23 14 30 20Q31 31 16 31Z" stroke="none" fill="#fff3c7"/>
+      <path d="M27 20 36 17 31 24Z" fill="#f88533" stroke="#281f37" stroke-width="2"/>
+      <path d="M7 21q7-6 11 1Q15 33 3 24Z" fill="#ec8241" stroke="#281f37" stroke-width="2"/>
+      <circle cx="23" cy="16.5" r="2.5" fill="#281f37" stroke="none"/>
+      <path d="M21 21h2" stroke="#f08e55" stroke-width="3.5"/>
+    </symbol>
+    <symbol id="bolt" viewBox="0 0 38 38">
+      <path d="M18 3h13L21 16h10L11 36l4-15H6Z" fill="#ffcf42" stroke="#291d39" stroke-width="2.3"/>
+      <path d="M13 18 20 6h5" stroke="#fff3aa" stroke-width="2.1"/>
+    </symbol>
+    <symbol id="star" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .3C13.6 8 15 10 22.8 12 15 14 13.6 16 12 23.7 10.4 16 9 14 1.2 12 9 10 10.4 8 12 .3Z"/></symbol>
+  </svg>
+
+  <header>
+    <div class="brand"><img src="./mark.svg" alt="" width="50" height="47"><h1>Совпадения</h1></div>
+    <nav aria-label="Управление">
+      <button id="help" class="glass" aria-label="Правила игры" aria-haspopup="dialog"><svg><use href="#book"/></svg><span>Правила</span></button>
+      <button id="sound" class="glass" aria-label="Звук" title="Звук" aria-pressed="true"><svg><use href="#loud"/></svg></button>
+      <button id="screen" class="glass" aria-label="На весь экран" title="На весь экран" hidden><svg><use href="#expand"/></svg></button>
+    </nav>
+  </header>
+
+  <main>
+    <div class="modes" role="group" aria-label="Режим игры">
+      <button data-deck="owls" aria-pressed="true"><svg><use href="#owl"/></svg>Совы</button>
+      <button data-deck="larks" aria-pressed="false"><svg><use href="#lark"/></svg>Жаворонки</button>
+      <button data-deck="blitz" aria-pressed="false"><svg><use href="#bolt"/></svg>Блиц</button>
+    </div>
+    <p id="tip"></p>
+    <section class="stack" aria-label="Игровая карточка">
+      <div id="card">
+        <div class="art">
+          <img src="./owls.svg" alt="" class="owl" fetchpriority="high">
+          <img src="./larks.svg" alt="" class="lark">
+          <img src="./blitz.svg" alt="" class="bolt">
+        </div>
+        <div class="face">
+          <div class="caption"><svg><use href="#star"/></svg><span id="counter"></span><svg><use href="#star"/></svg></div>
+          <div class="prompt" aria-live="polite" aria-atomic="true">
+            <h2 id="question"></h2>
+            <ol id="six" hidden></ol>
+          </div>
+          <button id="deal"><svg><use href="#shuffle"/></svg><span>Другая тема</span></button>
+        </div>
+      </div>
+    </section>
+    <section class="controls" aria-label="Таймер">
+      <div class="clock">
+        <button id="less" class="glass" aria-label="Убавить 15 секунд" title="Убавить 15 секунд"><svg><use href="#minus"/></svg></button>
+        <div role="timer" id="time">01:00</div>
+        <button id="more" class="glass" aria-label="Добавить 15 секунд" title="Добавить 15 секунд"><svg><use href="#plus"/></svg></button>
+      </div>
+      <button id="action" class="primary"><svg><use href="#play"/></svg><span>Старт</span></button>
+      <div id="progress" hidden><div id="fill"></div></div>
+      <button id="finish" hidden><svg><use href="#flag"/></svg>Закончить раунд</button>
+      <div id="announce" role="status" class="sr"></div>
+    </section>
+    <noscript>Для игры включите JavaScript в браузере.</noscript>
+  </main>
+  <dialog id="rules" aria-labelledby="rulesHeading">
+    <button class="dismiss" aria-label="Закрыть правила" autofocus><svg><use href="#close"/></svg></button>
+    <h2 id="rulesHeading">Как играть</h2>
+    <p>Возьмите бумагу и ручки или откройте заметки. Выберите режим, прочитайте карточку вслух и нажмите «Старт». Каждый пишет ответы втайне от остальных.</p>
+    <div class="rule"><svg><use href="#owl"/></svg><div><b>Совы</b><br>Запишите 6 разных ответов на одну тему. За каждый ответ, который есть ещё у кого-то, получите 1 очко.</div></div>
+    <div class="rule"><svg><use href="#lark"/></svg><div><b>Жаворонки</b><br>Тоже 6 ответов на одну тему. Теперь 1 очко приносит каждый ответ, который есть только у вас.</div></div>
+    <div class="rule"><svg><use href="#bolt"/></svg><div><b>Блиц</b><br>Дайте по одному ответу на каждую из 6 тем. Получите 1 очко за каждое совпадение в той же строке.</div></div>
+    <div class="bonus"><svg><use href="#star"/></svg><div><b>Звёздочка</b> · По желанию<br>До сигнала отметьте один ответ, в котором уверены. Если он принёс очко, удвойте его.</div></div>
+    <p>По сигналу зачитайте ответы и запишите очки. Спорные совпадения решайте вместе. Сыграйте по разу в каждом режиме или выберите свой порядок. Побеждает тот, у кого больше очков.</p>
+    <p class="shortcuts">Пробел — запуск и пауза. N — новая карточка. Клавиши 1, 2, 3 переключают режимы.</p>
+    <button class="primary dismiss">Понятно</button>
+  </dialog>
+  <dialog id="confirm" aria-labelledby="confirmHeading">
+    <h2 id="confirmHeading">Сменить карточку?</h2>
+    <p>Текущий отсчёт сбросится. Начать заново?</p>
+    <div class="dialog-actions">
+      <button class="secondary dismiss" autofocus>Отмена</button>
+      <button class="primary" id="accept">Сменить</button>
+    </div>
+  </dialog>
+</body>
+</html>

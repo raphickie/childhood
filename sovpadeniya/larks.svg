@@ -1,0 +1,61 @@
+<svg viewBox="0 0 330 332" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <style>
+    .note{transform-box:fill-box;transform-origin:center;animation:song 3s ease-in-out infinite}
+    .wing{transform-origin:100px 167px;animation:wave 5s ease infinite}
+    @keyframes song{0%,100%{transform:translateY(3px) rotate(3deg)}50%{transform:translateY(-5px) rotate(-5deg)}}
+    @keyframes wave{30%,42%,52%{transform:rotate(0deg)}36%,47%{transform:rotate(8deg)}}
+    @media(prefers-reduced-motion:reduce){.note,.wing{animation:none}}
+  </style>
+  <defs>
+    <path id="star" d="M0-15Q2-2 12 0Q2 2 0 15Q-2 2-12 0Q-2-2 0-15Z"/>
+    <path id="foot" d="M0 0C0-16 9-17 13-13 18-21 25-16 26-12 32-16 39-9 37 2 36 11 28 11 25 6 22 15 13 13 12 7 9 13-1 11 0 0Z" fill="#ff933b" stroke-width="3.8"/>
+    <g id="eye">
+      <ellipse cx="0" cy="0" rx="26" ry="31.5" stroke-width="4" fill="#fffdf5"/>
+      <ellipse cx="8" cy="1" rx="15.6" ry="22" stroke="none" fill="#2b2140"/>
+      <circle cx="13" cy="-7" r="6" fill="#fffdf5" stroke="none"/>
+      <circle cx="3" cy="9" r="2.6" fill="#fffdf5" stroke="none"/>
+    </g>
+  </defs>
+  <g stroke="#2b2140" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.6">
+    <path d="M112 187C91 196 59 203 19 194 20 207 32 222 44 227L23 230Q62 251 114 222Z" fill="#d46846"/>
+    <path d="M42 216l25 3" stroke="#a64733"/>
+    <path d="M8 245Q100 264 201 254 234 253 285 233L270 247 293 249Q248 265 193 271 102 282 5 264 11 258 3 252Z" fill="#a65c44"/>
+    <path d="M13 256l37 4m30 7 44 1m61-5 34-5" stroke="#e8975b" stroke-width="3.6"/>
+    <path d="M58 257Q41 277 19 277M236 250q23-19 26-41" fill="none"/>
+    <g stroke-width="3.6">
+      <path d="M43 268Q9 255 3 291 28 294 43 268Z" fill="#61c1a8"/>
+      <path d="M48 270Q30 295 63 307 72 286 48 270Z" fill="#3ba193"/>
+      <path d="M247 231Q230 210 254 187 268 207 247 231Z" fill="#359591"/>
+      <path d="M258 227Q276 193 302 213 286 237 258 227Z" fill="#76ce9f"/>
+      <path d="M243 265Q272 252 293 283 265 296 243 265Z" fill="#62c591"/>
+    </g>
+    <!-- Singing lark -->
+    <path d="M208 140Q247 113 261 158C252 179 221 196 203 192Z" fill="#ec8240"/>
+    <path d="M119 60Q99 46 100 19 121 18 143 37 139 18 157 6 170 22 170 43C203 38 231 62 232 105 232 127 218 143 223 162 236 210 204 250 151 252 101 255 70 219 76 174 79 142 89 144 87 121 85 101 94 72 119 60Z" fill="#ffb138"/>
+    <path d="M224 131Q210 151 222 181C227 215 195 248 154 249 122 248 106 240 96 227 144 218 133 145 171 122Z" fill="#ffe8aa" stroke="none"/>
+    <path d="M110 100Q116 71 152 77L199 61C218 63 227 89 229 111 226 137 209 152 177 157 141 161 104 135 110 100Z" fill="#ffe8aa" stroke="none"/>
+    <path d="M110 55 88 43m14 22L74 60m27 19-17 7" stroke-width="5" stroke="#d56d4a"/>
+    <g transform="rotate(-12 158 104)">
+      <use href="#eye" x="143" y="106"/><use href="#eye" x="206" y="105"/>
+      <path d="M176 122Q192 126 222 118 218 146 192 155 180 147 176 122Z" fill="#f37137" stroke-width="4"/>
+      <path d="M175 124Q186 93 231 118 212 129 175 124Z" fill="#ff9c2d" stroke-width="4"/>
+      <ellipse cx="131" cy="141" rx="15" ry="7" stroke="none" fill="#fa906f"/>
+    </g>
+    <path d="M154 172q7 12 14-1m11-6q7 12 14-1m-21 23q7 12 14-1" stroke="#ec9a48" stroke-width="4"/>
+    <g class="wing">
+      <path d="M114 146Q57 148 31 113 19 139 41 156L30 153Q34 174 61 182L48 185C77 211 116 198 127 179" fill="#ed8241"/>
+      <path d="M56 157l21 8m-7 12 17 4" stroke="#b2563e"/>
+    </g>
+    <use href="#foot" x="111" y="255"/><use href="#foot" x="169" y="254"/>
+    <path d="M123 262l1-12m12 11 1-10m44 10 1-12m12 11 1-10" stroke-width="3"/>
+    <g class="note" fill="#ed7c54">
+      <path d="M263 89V50L295 43V79C295 91 272 93 274 82 275 76 282 74 288 74L288 57 270 61V91C270 107 244 108 245 96Q246 87 263 89Z" stroke-width="3.6"/>
+      <path d="M286 137V110Q292 116 300 114L301 122 293 123V139C293 154 267 155 270 143Q272 136 286 137Z" fill="#ffc346" stroke-width="3.2"/>
+    </g>
+    <g stroke-width="2.8" fill="#ffca48">
+      <use href="#star" transform="translate(43 73) scale(1.23)"/>
+      <use href="#star" transform="translate(216 302) scale(.8)"/>
+    </g>
+    <g fill="#e7854d" stroke="none"><circle cx="21" cy="90" r="4.2"/><circle cx="61" cy="47" r="3.3"/><circle cx="303" cy="166" r="3.7"/><circle cx="245" cy="292" r="4"/></g>
+  </g>
+</svg>
