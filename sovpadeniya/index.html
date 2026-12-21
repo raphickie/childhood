@@ -9,9 +9,9 @@
   <link rel="icon" type="image/svg+xml" href="./mark.svg">
   <link rel="preload" href="./nunito.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./game.css">
-  <script src="./cards.js?v=2" defer></script>
+  <script src="./cards.js?v=3" defer></script>
   <script src="./sky.js" defer></script>
-  <script src="./game.js?v=2" defer></script>
+  <script src="./game.js?v=3" defer></script>
 </head>
 <body data-mode="owls" data-state="ready">
   <canvas id="landscape" aria-hidden="true"></canvas>
@@ -103,7 +103,7 @@
     <button class="dismiss" aria-label="Закрыть правила" autofocus><svg><use href="#close"/></svg></button>
     <h2 id="rulesHeading">Как играть</h2>
     <p>Возьмите бумагу и ручки или откройте заметки. Выберите режим, прочитайте карточку вслух и нажмите «Старт». Каждый пишет ответы втайне от остальных.</p>
-    <div class="rule"><svg><use href="#owl"/></svg><div><b>Совы</b><br>Запишите 6 разных ответов на одну тему. За каждый ответ, который есть ещё у кого-то, получите 1 очко.</div></div>
+    <div class="rule"><svg><use href="#owl"/></svg><div><b>Совы</b><br>Запишите 6 разных ответов на вопрос или 6 ассоциаций с темой. За каждый ответ, который есть ещё у кого-то, получите 1 очко.</div></div>
     <div class="rule"><svg><use href="#lark"/></svg><div><b>Жаворонки</b><br>Запишите 6 разных примеров из категории. Если тема «Напитки», квас подходит, а стакан не считается. За каждый ответ, которого больше ни у кого нет, получите 1 очко.</div></div>
     <div class="rule"><svg><use href="#bolt"/></svg><div><b>Блиц</b><br>Дайте по одному ответу на каждую из 6 тем. Получите 1 очко за каждое совпадение в той же строке.</div></div>
     <div class="bonus"><svg><use href="#star"/></svg><div><b>Звёздочка</b> · По желанию<br>До сигнала отметьте один ответ, в котором уверены. Если он принёс очко, удвойте его.</div></div>

@@ -19,7 +19,7 @@
       icon:'bolt', label:'Блиц'
     }
   };
-  const key = 'sovpadeniya.host.v1';
+  const key = 'sovpadeniya.host.v2';
   const MIN = 15, MAX = 300;
   const tabs = Array.from(document.querySelectorAll('[data-deck]'));
   const dialogs = [$('rules'), $('confirm')];
@@ -29,45 +29,111 @@
   const isModal = () => dialogs.some(el => el.open);
   const nextMode = mode => modes[(modes.indexOf(mode)+1)%modes.length];
 
-  function shuffled(count, first, last) {
-    const ids = Array.from({length:count},(_,i)=>i);
+  function shuffled(count, last) {
+    const ids = Array.from({length:count}, (_,i)=>i);
     for(let i=ids.length-1;i>0;i--) {
       const j = Math.floor(Math.random()*(i+1));
       [ids[i],ids[j]]=[ids[j],ids[i]];
     }
-    if(first) {
-      const j = ids.indexOf(0);
-      [ids[0],ids[j]]=[ids[j],ids[0]];
-    } else if(ids[0]===last) {
-      [ids[0],ids[1]]=[ids[1],ids[0]];
+    if(ids[0]===last) [ids[0],ids[1]]=[ids[1],ids[0]];
+    return ids;
+  }
+  function blitzOrder(previous) {
+    const {blitz, blockSize, passSize} = DECKS;
+    // Keep the block sequence across passes, including after a reshuffle.
+    // The same cue is then at least 500 - 49 hands away, even across a wrap.
+    const blocks = previous
+      ? previous.slice(0,passSize).filter((_,i)=>i%blockSize===0)
+          .map(id=>Math.floor((id%passSize)/blockSize))
+      : shuffled(passSize/blockSize);
+    const lastPass = previous && Math.floor(previous.at(-1)/passSize);
+    const order = [];
+    for(const pass of shuffled(blitz.length/passSize,lastPass)) {
+      for(const block of blocks) {
+        const base = pass*passSize + block*blockSize;
+        for(const row of shuffled(blockSize)) order.push(base+row);
+      }
+    }
+    return order;
+  }
+  function topicOrder(mode, previous) {
+    const topics = DECKS[mode];
+    const ids = shuffled(topics.length, previous?.at(-1));
+    // Mix association prompts with questions and avoid clusters of similarly
+    // worded categories. Only swap unseen cards, never discard them.
+    const stems = topics.map(s=>s.split(' ',2).join(' '));
+    const recent = [];
+    let statements = 0;
+    for(let i=0;i<ids.length-1;i++){
+      const needsQuestion = mode==='owls' && (i===0 || statements>=3);
+      let j=i;
+      while(j<ids.length && (recent.includes(stems[ids[j]]) ||
+        (needsQuestion && !topics[ids[j]].endsWith('?')) ||
+        (i===0 && ids[j]===previous?.at(-1)))) j++;
+      if(j<ids.length) [ids[i],ids[j]]=[ids[j],ids[i]];
+      statements = topics[ids[i]].endsWith('?') ? 0 : statements+1;
+      recent.push(stems[ids[i]]);
+      if(recent.length>8) recent.shift();
     }
     return ids;
   }
-  function newPile(mode, first=false, prev=null) {
-    const sets = mode==='blitz'?6:1;
-    const columns = Array.from({length:sets},(_,i)=>shuffled(DECKS[mode].length,first,prev?.columns[i].at(-1)));
-    return {cursor:0,columns,played:false};
+  function newPile(mode, prev) {
+    const order = mode==='blitz' ? blitzOrder(prev?.order) : topicOrder(mode,prev?.order);
+    return {cursor:0,order,played:false};
   }
   function fresh() {
     return {
       mode:'owls',phase:'ready',seconds:60,left:60000,total:60000,deadline:0,sound:true,
-      piles:Object.fromEntries(modes.map(m=>[m,newPile(m,true)]))
+      piles:Object.fromEntries(modes.map(m=>[m,newPile(m)]))
     };
+  }
+  function validOrder(order,length) {
+    return Array.isArray(order) && order.length===length && new Set(order).size===length &&
+      order.every(n=>Number.isInteger(n) && n>=0 && n<length);
+  }
+  function validState(g) {
+    return g && modes.includes(g.mode) && ['ready','running','over','paused'].includes(g.phase)
+      && [g.left,g.total,g.seconds,g.deadline].every(Number.isFinite)
+      && g.seconds>=MIN && g.seconds<=MAX && g.total>0 && typeof g.sound==='boolean';
+  }
+  function upgrade(old) {
+    const g = fresh();
+    if(!validState(old)) return g;
+    g.mode=old.mode;
+    g.sound=old.sound;
+    g.seconds=old.seconds;
+    g.left=g.total=g.seconds*1000;
+    // Only Larks retain their original card IDs. Keep seen cards out of
+    // circulation and mix the rest with the new ones, including mid-round.
+    const previous=old.piles?.larks;
+    if(!validOrder(previous?.columns?.[0],60) || !Number.isInteger(previous.cursor)
+        || previous.cursor<0 || previous.cursor>=60) return g;
+    const keepCurrent = old.mode==='larks' || previous.played;
+    const seen = previous.columns[0].slice(0,previous.cursor + (keepCurrent ? 1 : 0));
+    const played = new Set(seen);
+    const larks=g.piles.larks;
+    larks.order=seen.concat(larks.order.filter(id=>!played.has(id)));
+    larks.cursor=previous.cursor;
+    larks.played=!!previous.played;
+    if(old.mode==='larks'){
+      g.phase=old.phase;
+      g.left=old.left;
+      g.total=old.total;
+      g.deadline=old.deadline;
+    }
+    return g;
   }
   function load() {
     try {
-      const g = JSON.parse(localStorage.getItem(key));
-      if (!g || !modes.includes(g.mode) || !['ready','running','over','paused'].includes(g.phase)) return fresh();
-      if (![g.left,g.total,g.seconds,g.deadline].every(Number.isFinite) || g.seconds<MIN || g.seconds>MAX || g.total<=0) return fresh();
-      for (const m of modes) {
-        const {columns,cursor} = g.piles[m], length=DECKS[m].length;
-        if(!Number.isInteger(cursor)||cursor<0||cursor>=length||columns.length!==(m==='blitz'?6:1)) return fresh();
-        for(const a of columns) {
-          if(a.length!==length||new Set(a).size!==length||a.some(n=>!Number.isInteger(n)||n<0||n>=length))return fresh();
-        }
+      const g = JSON.parse(localStorage.getItem(key)) ??
+        upgrade(JSON.parse(localStorage.getItem('sovpadeniya.host.v1')));
+      if(!validState(g)) return fresh();
+      for(const m of modes) {
+        const {order,cursor} = g.piles[m], length=DECKS[m].length;
+        if(!Number.isInteger(cursor)||cursor<0||cursor>=length||!validOrder(order,length)) return fresh();
       }
       if(g.phase==='running' && g.deadline<=Date.now()) g.phase='over';
-      if(g.phase==='over') g.left=0;
+      if(g.phase==='over') {g.left=0;g.piles[g.mode].played=true}
       return g;
     } catch {return fresh()}
   }
@@ -78,7 +144,7 @@
   const pile = () => game.piles[game.mode];
   function draw() {
     const current=pile();
-    if(current.cursor+1===DECKS[game.mode].length)game.piles[game.mode]=newPile(game.mode,false,current);
+    if(current.cursor+1===DECKS[game.mode].length)game.piles[game.mode]=newPile(game.mode,current);
     else current.cursor++;
     pile().played=false;
   }
@@ -252,9 +318,9 @@
     }
   }
   function renderCard(){
-    const {cursor,columns}=pile(), mode=game.mode;
+    const {cursor,order}=pile(), mode=game.mode;
     const set=DECKS[mode], rapid=mode==='blitz';
-    const newRender=[mode,cursor,columns[0][cursor]].join('/');
+    const newRender=[mode,cursor,order[cursor]].join('/');
     if(lastRender===newRender)return;
     lastRender=newRender;
     if(document.body.dataset.mode!==mode)document.body.dataset.mode=mode;
@@ -264,12 +330,12 @@
     $('question').hidden=rapid;
     $('six').hidden=!rapid;
     if(rapid){
-      $('six').replaceChildren(...columns.map((col,i)=>{
+      $('six').replaceChildren(...set[order[cursor]].map(topic=>{
         const item=document.createElement('li');
-        item.textContent=set[col[cursor]][i];
+        item.textContent=topic;
         return item;
       }));
-    }else $('question').textContent=set[columns[0][cursor]]
+    }else $('question').textContent=set[order[cursor]]
       .replace(/(^| )(в|с|к|на|под|у|из|о|от|для|за|до|по|не|или|и|а|без|при|над) /giu,'$1$2\u00a0');
     fit();
   }
@@ -283,6 +349,8 @@
       const alert=document.createElement('b');
       alert.textContent='Время!';
       $('tip').replaceChildren(alert,' '+config.end);
+    } else if(game.mode==='owls' && !$('question').textContent.endsWith('?')) {
+      $('tip').textContent='Запишите 6 ассоциаций. Постарайтесь совпасть с другими!';
     } else $('tip').textContent=config.tip;
     $('progress').hidden=$('finish').hidden=!inRound();
     $('less').disabled=ready && game.seconds<=MIN;
